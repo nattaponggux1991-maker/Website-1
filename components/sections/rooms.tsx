@@ -164,8 +164,8 @@ const rooms: RoomListing[] = [
     floor: "1st Floor · ชั้น 1",
     variant: "living",
     summaryEn: "Pool table & karaoke",
-    summaryTh: "โต๊ะพูล · เครื่องเสียงคาราโอเกีย",
-    features: ["โต๊ะพูล", "เครื่องเสียงคาราโอเกีย"],
+    summaryTh: "โต๊ะพูล · เครื่องเสียงคาราโอเกะ",
+    features: ["โต๊ะพูล", "เครื่องเสียงคาราโอเกะ"],
     images: [
       "https://img1.pic.in.th/images/LINE_ALBUM_final-pic_260502_22.jpg",
       "https://img2.pic.in.th/LINE_ALBUM_final-pic_260502_19.jpg",
