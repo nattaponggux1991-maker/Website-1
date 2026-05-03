@@ -1,0 +1,22 @@
+Vercel — เตรียม deploy (สรุปสั้น)
+================================
+
+1) อัปโหลดโค้ดขึ้น GitHub/GitLab/Bitbucket
+
+2) ไปที่ https://vercel.com → Add New Project → Import repo
+
+3) ค่าติดตั้ง (มักถูกดึงอัตโนมัติ)
+   - Framework: Next.js
+   - Build: npm run build
+   - Node: เลือก 22.x ให้ตรงกับ .nvmrc / package.json engines (หรือปล่อยให้เลือกตามระบบ)
+
+4) Settings → Environment Variables
+   - ใส่ค่าชุดเดียวกับ .env.example / .env.local ของคุณ
+   - อย่างน้อย: AIRBNB_ICAL_URL และ NEXT_PUBLIC_* ที่ใช้จริง
+   - ครั้งแรกเลือก Environment: Production (+ Preview ถ้าต้องการทดสอบ PR)
+
+5) Deploy แล้วเปิดโดเมนที่ได้ — ถ้ามีที่พัก iCal API ควรเข้าที่ /api/booking/airbnb-ical
+
+หมายเหตุ: เว็บใช้ @vercel/analytics ใน production — อย่าปิดด้วย env ที่ไม่รองรับ
+
+ไฟล์ vercel.json ตั้ง regions เป็น sin1 (สิงคโปร์) ให้ใกล้ไทย

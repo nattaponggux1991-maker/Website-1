@@ -1,0 +1,13 @@
+# Netlify — Next.js App Router + API Routes
+# เชื่อมกับ Repo หรืออัปโหลดโฟลเดอร์โปรเจกต์ แล้วให้ Netlify รัน build บน cloud
+# ตัวแปรสภาพแวดล้อม: ตั้งใน Netlify → Site settings → Environment variables
+
+[build]
+  command = "npm run build"
+  # plugin จัดการ publish / functions ให้เอง
+
+[build.environment]
+  NODE_VERSION = "22"
+
+[[plugins]]
+  package = "@netlify/plugin-nextjs"
