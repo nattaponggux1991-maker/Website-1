@@ -1,3 +1,4 @@
 {
+  "installCommand": "npm install",
   "regions": ["sin1"]
 }
