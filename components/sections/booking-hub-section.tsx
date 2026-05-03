@@ -23,7 +23,6 @@ const bookingUrls = {
 type ChannelTileProps = {
   nameTh: string
   nameEn: string
-  blurb: string
   brandKey: OtaBrandIconKey
   href: string
 }
@@ -31,7 +30,6 @@ type ChannelTileProps = {
 function ChannelTile({
   nameTh,
   nameEn,
-  blurb,
   brandKey,
   href,
 }: ChannelTileProps) {
@@ -40,7 +38,7 @@ function ChannelTile({
   const content = (
     <>
       <div
-        className="relative z-[1] flex size-11 shrink-0 items-center justify-center rounded-xl bg-white p-2 shadow-inner shadow-black/[0.06] ring-2 ring-black/[0.08]"
+        className="relative z-[1] flex size-14 shrink-0 items-center justify-center rounded-xl bg-white p-2.5 shadow-inner shadow-black/[0.06] ring-2 ring-black/[0.08] sm:size-16 sm:p-3"
         aria-hidden
       >
         <BrandIcon
@@ -48,23 +46,25 @@ function ChannelTile({
             "block shrink-0",
             /** w-auto + max-h บน SVG ทำให้บางมือถือ (Safari) ความกว้างเป็น 0 — ระบุ h/w ชัดเจน */
             brandKey === "agoda"
-              ? "h-[1.75rem] w-[4rem] max-w-[min(100%,4.75rem)]"
-              : "h-[1.75rem] min-h-[1.75rem] w-[1.75rem] min-w-[1.75rem]"
+              ? "h-9 w-[4.25rem] max-w-[min(100%,5.5rem)] sm:h-10 sm:w-[4.75rem]"
+              : "h-9 min-h-9 w-9 min-w-9 sm:h-10 sm:w-10 sm:min-h-10 sm:min-w-10"
           )}
         />
       </div>
       <div className="relative z-[1] min-w-0 flex-1">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+        <p className="text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground sm:text-sm sm:tracking-[0.1em]">
           {nameEn}
         </p>
-        <p className="truncate text-lg font-bold text-foreground">{nameTh}</p>
-        <p className="mt-1 text-xs leading-relaxed text-muted-foreground sm:text-[0.8125rem]">
-          {live ? blurb : "เปิดให้เมื่อมีลิงก์จากเจ้าของประกาศ"}
-        </p>
+        <p className="truncate text-xl font-bold text-foreground sm:text-2xl">{nameTh}</p>
+        {!live ? (
+          <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
+            เปิดให้เมื่อมีลิงก์จากเจ้าของประกาศ
+          </p>
+        ) : null}
       </div>
       {live ? (
-        <span className="relative z-[1] flex size-9 shrink-0 items-center justify-center rounded-full bg-primary/15 text-primary ring-2 ring-primary/25 transition-colors group-hover:bg-primary group-hover:text-primary-foreground group-hover:ring-primary/40">
-          <ArrowRight className="size-4" strokeWidth={2.25} aria-hidden />
+        <span className="relative z-[1] flex size-10 shrink-0 items-center justify-center rounded-full bg-primary/15 text-primary ring-2 ring-primary/25 transition-colors group-hover:bg-primary group-hover:text-primary-foreground group-hover:ring-primary/40 sm:size-11">
+          <ArrowRight className="size-5 sm:size-[1.35rem]" strokeWidth={2.25} aria-hidden />
         </span>
       ) : (
         <span className="relative z-[1] shrink-0 rounded-full border border-dashed border-border px-3 py-1 text-[11px] font-medium text-muted-foreground">
@@ -75,7 +75,7 @@ function ChannelTile({
   )
 
   const cardClass =
-    "group relative isolate flex w-full items-stretch gap-4 overflow-hidden rounded-2xl border border-primary/25 bg-card p-4 text-left shadow-md shadow-black/[0.04] transition-all duration-300 before:pointer-events-none before:absolute before:inset-0 before:z-0 before:bg-gradient-to-br before:from-primary/10 before:to-transparent before:opacity-0 before:transition-opacity hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-xl hover:shadow-primary/10 hover:before:opacity-100"
+    "group relative isolate flex w-full items-stretch gap-4 overflow-hidden rounded-2xl border border-primary/25 bg-card p-4 text-left shadow-md shadow-black/[0.04] transition-all duration-300 before:pointer-events-none before:absolute before:inset-0 before:z-0 before:bg-gradient-to-br before:from-primary/10 before:to-transparent before:opacity-0 before:transition-opacity hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-xl hover:shadow-primary/10 hover:before:opacity-100 sm:gap-5 sm:p-5"
 
   if (live) {
     return (
@@ -122,37 +122,31 @@ const CHANNEL_ROWS: Omit<ChannelTileProps, "href">[] = [
   {
     nameTh: "Line Official Account",
     nameEn: "Line OA",
-    blurb: "คุยฟรี ขอโปร & ประวัติวันที่ — เราตอบเร็ว",
     brandKey: "line",
   },
   {
     nameTh: "Facebook",
     nameEn: "Facebook Page",
-    blurb: "อัปเดตรูปกิจกรรม ทักแชทง่ายจากเพจ",
     brandKey: "facebook",
   },
   {
     nameTh: "Airbnb",
     nameEn: "Airbnb Listing",
-    blurb: "รีวิวแขก พร้อมความว่างจาก iCal เดียวกับปฏิทินข้างๆ",
     brandKey: "airbnb",
   },
   {
     nameTh: "Agoda",
     nameEn: "Agoda.com",
-    blurb: "จองเข้ากับประกันราคาโปรฯ ช่วงของเว็บ",
     brandKey: "agoda",
   },
   {
     nameTh: "Booking.com",
     nameEn: "Booking.com",
-    blurb: "สะสม Genius / ประกันเฉพาะเว็บ — ครอบครัวเลือกบ่อย",
     brandKey: "bookingdotcom",
   },
   {
     nameTh: "Trip.com",
     nameEn: "Trip.com",
-    blurb: "แปลภาษา & ผ่อนผันวันที่ — เหมาะท่องเมือง",
     brandKey: "tripdotcom",
   },
 ]
