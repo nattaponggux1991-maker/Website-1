@@ -40,12 +40,20 @@ function ChannelTile({
   const content = (
     <>
       <div
-        className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-white p-2 shadow-inner shadow-black/[0.06] ring-2 ring-black/[0.08]"
+        className="relative z-[1] flex size-11 shrink-0 items-center justify-center rounded-xl bg-white p-2 shadow-inner shadow-black/[0.06] ring-2 ring-black/[0.08]"
         aria-hidden
       >
-        <BrandIcon className="max-h-[1.75rem] w-auto max-w-full shrink-0" />
+        <BrandIcon
+          className={cn(
+            "block shrink-0",
+            /** w-auto + max-h บน SVG ทำให้บางมือถือ (Safari) ความกว้างเป็น 0 — ระบุ h/w ชัดเจน */
+            brandKey === "agoda"
+              ? "h-[1.75rem] w-[4rem] max-w-[min(100%,4.75rem)]"
+              : "h-[1.75rem] min-h-[1.75rem] w-[1.75rem] min-w-[1.75rem]"
+          )}
+        />
       </div>
-      <div className="min-w-0 flex-1">
+      <div className="relative z-[1] min-w-0 flex-1">
         <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
           {nameEn}
         </p>
@@ -55,11 +63,11 @@ function ChannelTile({
         </p>
       </div>
       {live ? (
-        <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary/15 text-primary ring-2 ring-primary/25 transition-colors group-hover:bg-primary group-hover:text-primary-foreground group-hover:ring-primary/40">
+        <span className="relative z-[1] flex size-9 shrink-0 items-center justify-center rounded-full bg-primary/15 text-primary ring-2 ring-primary/25 transition-colors group-hover:bg-primary group-hover:text-primary-foreground group-hover:ring-primary/40">
           <ArrowRight className="size-4" strokeWidth={2.25} aria-hidden />
         </span>
       ) : (
-        <span className="shrink-0 rounded-full border border-dashed border-border px-3 py-1 text-[11px] font-medium text-muted-foreground">
+        <span className="relative z-[1] shrink-0 rounded-full border border-dashed border-border px-3 py-1 text-[11px] font-medium text-muted-foreground">
           รอลิงก์
         </span>
       )}
@@ -67,7 +75,7 @@ function ChannelTile({
   )
 
   const cardClass =
-    "group relative flex w-full items-stretch gap-4 overflow-hidden rounded-2xl border border-primary/25 bg-card p-4 text-left shadow-md shadow-black/[0.04] transition-all duration-300 before:pointer-events-none before:absolute before:inset-0 before:bg-gradient-to-br before:from-primary/10 before:to-transparent before:opacity-0 before:transition-opacity hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-xl hover:shadow-primary/10 hover:before:opacity-100"
+    "group relative isolate flex w-full items-stretch gap-4 overflow-hidden rounded-2xl border border-primary/25 bg-card p-4 text-left shadow-md shadow-black/[0.04] transition-all duration-300 before:pointer-events-none before:absolute before:inset-0 before:z-0 before:bg-gradient-to-br before:from-primary/10 before:to-transparent before:opacity-0 before:transition-opacity hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-xl hover:shadow-primary/10 hover:before:opacity-100"
 
   if (live) {
     return (
