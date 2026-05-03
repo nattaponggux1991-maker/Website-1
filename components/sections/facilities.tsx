@@ -7,7 +7,7 @@ import {
   Utensils,
   Tv,
   Wind,
-  Coffee,
+  Fan,
   Shirt,
   ShieldCheck,
   Trees,
@@ -59,10 +59,10 @@ const facilities = [
     description: "แอร์ทุกห้องนอน",
   },
   {
-    icon: Coffee,
-    name: "Coffee Machine",
-    nameTh: "เครื่องชงกาแฟ",
-    description: "เครื่องชงกาแฟคุณภาพ",
+    icon: Fan,
+    name: "Hair Dryer & Flat Iron",
+    nameTh: "ไดร์เป่าผมและที่หนีบผม",
+    description: "จัดผมครบ พร้อมใช้ก่อนออกจากห้อง",
   },
   {
     icon: Shirt,
