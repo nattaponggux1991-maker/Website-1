@@ -1,5 +1,6 @@
 "use client"
 
+import Image from "next/image"
 import { Heart } from "lucide-react"
 
 export function Footer() {
@@ -10,13 +11,16 @@ export function Footer() {
       <div className="container mx-auto px-4 py-8">
         <div className="flex flex-col md:flex-row items-center justify-between gap-4">
           {/* Logo */}
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-primary rounded-xl flex items-center justify-center">
-              <span className="text-primary-foreground font-bold text-lg">BK</span>
-            </div>
-            <div>
-              <p className="font-semibold">BK Luxury</p>
-              <p className="text-xs text-card/60">Pool Villa Pattaya</p>
+          <div className="flex shrink-0 items-center">
+            <div className="rounded-lg bg-card p-2 ring-1 ring-card/40">
+              <Image
+                src="/logo-bk-luxury.png"
+                alt="BK Luxury Pool Villa Pattaya"
+                width={200}
+                height={260}
+                className="h-14 w-auto object-contain md:h-[4.25rem]"
+                sizes="160px"
+              />
             </div>
           </div>
 

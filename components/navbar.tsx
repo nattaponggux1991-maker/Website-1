@@ -1,14 +1,15 @@
 "use client"
 
 import { useState, useEffect } from "react"
-import { Menu, X, Home, Bed, Image, MapPin, Phone, CalendarDays } from "lucide-react"
+import Image from "next/image"
+import { Menu, X, Home, Bed, Image as ImageIcon, MapPin, Phone, CalendarDays } from "lucide-react"
 import { cn } from "@/lib/utils"
 
 const navItems = [
   { href: "#home", label: "หน้าแรก", labelEn: "Home", icon: Home },
   { href: "#rooms", label: "ห้องพัก", labelEn: "Rooms", icon: Bed },
   { href: "#facilities", label: "สิ่งอำนวยความสะดวก", labelEn: "Facilities", icon: MapPin },
-  { href: "#gallery", label: "แกลเลอรี่", labelEn: "Gallery", icon: Image },
+  { href: "#gallery", label: "แกลเลอรี่", labelEn: "Gallery", icon: ImageIcon },
   {
     href: "#booking",
     label: "จองที่พัก",
@@ -125,25 +126,25 @@ export function Navbar() {
                 e.preventDefault()
                 handleNavClick("#home")
               }}
-              className="flex items-center gap-3 group"
+              className="flex items-center group shrink-0"
+              aria-label="BK Luxury Pool Villa Pattaya — ไปหน้าแรก"
             >
-              <div className="w-10 h-10 md:w-12 md:h-12 bg-primary rounded-xl flex items-center justify-center shadow-lg group-hover:scale-105 transition-transform">
-                <span className="text-primary-foreground font-bold text-lg md:text-xl">BK</span>
-              </div>
-              <div className="hidden sm:block">
-                <p className={cn(
-                  "font-semibold text-sm md:text-base transition-colors",
-                  isScrolled ? "text-foreground" : "text-card"
-                )}>
-                  BK Luxury
-                </p>
-                <p className={cn(
-                  "text-xs transition-colors",
-                  isScrolled ? "text-muted-foreground" : "text-card/80"
-                )}>
-                  Pool Villa Pattaya
-                </p>
-              </div>
+              <span
+                className={cn(
+                  "inline-flex shrink-0 items-center rounded-lg p-1.5 shadow-md ring-1 transition-transform group-hover:scale-[1.02]",
+                  isScrolled ? "bg-white ring-border/40" : "bg-white/95 ring-black/15"
+                )}
+              >
+                <Image
+                  src="/logo-bk-luxury.png"
+                  alt="BK Luxury Pool Villa Pattaya"
+                  width={200}
+                  height={260}
+                  className="h-9 w-auto object-contain object-left md:h-11"
+                  priority
+                  sizes="(max-width: 768px) 120px, 140px"
+                />
+              </span>
             </a>
 
             {/* Desktop Navigation */}
