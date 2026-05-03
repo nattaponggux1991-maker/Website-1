@@ -1,6 +1,6 @@
 "use client"
 
-import { ChevronDown, Bed, Bath, Users, Star } from "lucide-react"
+import { ChevronDown, Bed, Bath, Users, Star, Droplets } from "lucide-react"
 
 const stats = [
   { icon: Bed, value: "4", label: "ห้องนอน", labelEn: "Bedrooms" },
@@ -29,23 +29,26 @@ export function HeroSection() {
       <div className="relative z-10 container mx-auto px-4 py-20">
         <div className="max-w-4xl mx-auto text-center">
           {/* Badge */}
-          <div className="inline-flex items-center gap-2 px-4 py-2 bg-primary/20 backdrop-blur-sm rounded-full text-primary mb-8 border border-primary/30">
-            <Star className="w-4 h-4 fill-primary" />
-            <span className="text-sm font-medium">BK Luxury Pool Villa Pattaya</span>
+          <div className="inline-flex flex-wrap items-center justify-center gap-x-2 gap-y-1 px-4 py-2 bg-primary/20 backdrop-blur-sm rounded-full text-primary mb-8 border border-primary/30">
+            <Droplets className="size-4 shrink-0" strokeWidth={2.25} aria-hidden />
+            <Star className="size-4 shrink-0 fill-primary" aria-hidden />
+            <span className="text-sm font-semibold">สระน้ำแร่ส่วนตัว · BK Luxury Pool Villa Pattaya</span>
           </div>
 
           {/* Title */}
-          <h1 className="text-4xl md:text-6xl lg:text-7xl font-bold text-card mb-6 leading-tight">
-            <span className="block">เจ้าของบ้านขายเอง</span>
-            <span className="block text-primary mt-2">ราคาดีที่สุดในโครงการ</span>
+          <h1 className="text-4xl md:text-6xl lg:text-7xl font-bold text-card mb-6 leading-tight text-balance">
+            <span className="block">
+              พูลวิลล่า 4 ห้องนอนพร้อม
+              <span className="text-primary">สระว่ายน้ำระบบน้ำแร่</span>
+            </span>
           </h1>
 
           {/* Subtitle */}
-          <p className="text-lg md:text-xl text-card/80 mb-4 max-w-2xl mx-auto leading-relaxed">
-            พูลวิลล่าหรู 4 ห้องนอน พร้อมสระว่ายน้ำส่วนตัว
+          <p className="mb-4 max-w-2xl mx-auto text-lg md:text-xl text-card/85 leading-relaxed text-pretty">
+            ว่ายน้ำฟินในสระน้ำแร่เหมือนมีมุมพักผ่อนส่วนตัวระดับรีสอร์ท — พักเป็นกลุ่มครอบครัวหรือเพื่อนฝูง พื้นที่กว้าง ความเป็นส่วนตัวเต็มที่
           </p>
-          <p className="text-base md:text-lg text-card/60 mb-12 max-w-2xl mx-auto">
-            Luxury 4 Bedroom Pool Villa with Private Pool
+          <p className="mb-12 max-w-2xl mx-auto text-base md:text-lg text-card/58">
+            Mineral-water private pool · 4-bedroom luxury villa
           </p>
 
           {/* CTA Buttons */}
