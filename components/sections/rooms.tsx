@@ -1,6 +1,6 @@
 "use client"
 
-import { useCallback, useEffect, useState } from "react"
+import { useCallback, useEffect, useRef, useState } from "react"
 import useEmblaCarousel from "embla-carousel-react"
 import {
   Bed,
@@ -16,6 +16,8 @@ import {
   MicVocal,
   CircleDot,
   Waves,
+  Play,
+  Film,
 } from "lucide-react"
 
 type RoomVariant = "bedroom" | "kitchen" | "living" | "rooftop"
@@ -179,6 +181,131 @@ const rooms: RoomListing[] = [
     isMaster: false,
   },
 ]
+
+/** [YouTube — Pool Villa tour](https://youtu.be/5PRN2WujoGw) */
+const ROOM_TOUR_YOUTUBE_ID = "5PRN2WujoGw"
+
+function buildYouTubeEmbedSrc(opts: {
+  videoId: string
+  autoplay: boolean
+  loop: boolean
+}) {
+  const base = `https://www.youtube-nocookie.com/embed/${opts.videoId}`
+  const params = new URLSearchParams({
+    playsinline: "1",
+    rel: "0",
+    modestbranding: "1",
+  })
+  if (opts.loop) {
+    params.set("loop", "1")
+    params.set("playlist", opts.videoId)
+  }
+  if (opts.autoplay) {
+    params.set("autoplay", "1")
+  }
+  return `${base}?${params.toString()}`
+}
+
+function RoomTourYouTubeVideo() {
+  const wrapRef = useRef<HTMLDivElement>(null)
+  const [active, setActive] = useState(false)
+  const [iframeLoaded, setIframeLoaded] = useState(false)
+
+  useEffect(() => {
+    const root = wrapRef.current
+    if (!root) return
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return
+        setActive(true)
+        observer.disconnect()
+      },
+      { root: null, rootMargin: "0px 0px -8% 0px", threshold: 0.28 }
+    )
+    observer.observe(root)
+    return () => observer.disconnect()
+  }, [])
+
+  const reducedMotion =
+    typeof window !== "undefined" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches
+
+  const iframeSrc = active
+    ? buildYouTubeEmbedSrc({
+        videoId: ROOM_TOUR_YOUTUBE_ID,
+        autoplay: !reducedMotion,
+        loop: true,
+      })
+    : undefined
+
+  return (
+    <div
+      ref={wrapRef}
+      className="relative mx-auto mb-14 max-w-5xl md:mb-20"
+      aria-label="วิดีโอทัวร์พื้นที่ภายใน"
+    >
+      <div className="absolute -inset-px rounded-[1.35rem] bg-gradient-to-br from-primary/55 via-primary/15 to-muted-foreground/20 blur-[1px]" />
+      <div className="relative overflow-hidden rounded-3xl border border-border/80 bg-card shadow-[0_24px_70px_-28px_rgba(0,0,0,0.35)] ring-1 ring-black/[0.04] dark:ring-white/[0.06]">
+        <div className="flex items-center justify-between gap-3 border-b border-border/70 bg-muted/40 px-4 py-3 sm:px-5">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary/15 text-primary">
+              <Film className="size-4" aria-hidden />
+            </span>
+            <div className="min-w-0 text-left">
+              <p className="truncate text-sm font-semibold text-foreground sm:text-base">
+                BK Luxury Pool Villa · Home tour
+              </p>
+            </div>
+          </div>
+          {!iframeLoaded && active && (
+            <span className="hidden shrink-0 rounded-full bg-primary/10 px-2.5 py-1 text-[10px] font-medium text-primary sm:inline-block">
+              กำลังโหลด…
+            </span>
+          )}
+        </div>
+
+        <div className="relative aspect-video w-full bg-zinc-950">
+          {!active && (
+            <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 bg-gradient-to-b from-zinc-900 via-zinc-950 to-black p-6 text-center">
+              <div className="flex size-16 items-center justify-center rounded-full border border-white/10 bg-white/5 text-white shadow-lg backdrop-blur-sm sm:size-[4.5rem]">
+                <Play className="ml-1 size-8 fill-current opacity-95 sm:size-9" aria-hidden />
+              </div>
+              <p className="max-w-sm text-sm text-zinc-400">
+                เลื่อนลงมาที่บล็อกนี้ วิดีโอจะโหลดและพยายามเล่นอัตโนมัติพร้อมเสียง
+              </p>
+            </div>
+          )}
+
+          {active && iframeSrc && (
+            <iframe
+              title="The Pool Villa Space — tour (YouTube)"
+              src={iframeSrc}
+              className={cn(
+                "absolute inset-0 size-full border-0 transition-opacity duration-500",
+                iframeLoaded ? "opacity-100" : "opacity-0"
+              )}
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              allowFullScreen
+              loading="lazy"
+              referrerPolicy="strict-origin-when-cross-origin"
+              onLoad={() => setIframeLoaded(true)}
+            />
+          )}
+
+          {active && !iframeLoaded && (
+            <div
+              className="pointer-events-none absolute inset-0 flex items-center justify-center bg-zinc-950"
+              aria-hidden
+            >
+              <div className="size-10 animate-pulse rounded-full border-2 border-primary/30 border-t-primary" />
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  )
+}
 
 function RoomGalleryLightbox({
   open,
@@ -468,6 +595,8 @@ export function RoomsSection() {
             ข้อมูลห้องนอน ห้องครัว และห้องนั่งเล่น · คลิกที่รูปเพื่อเปิดดูแบบขยายและสไลด์ หรือเลื่อนดูจากแถบรูปย่อ
           </p>
         </div>
+
+        <RoomTourYouTubeVideo />
 
         {/* Rooms Grid */}
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
