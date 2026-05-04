@@ -18,6 +18,7 @@ import {
   Waves,
   Play,
   Film,
+  Volume2,
 } from "lucide-react"
 
 type RoomVariant = "bedroom" | "kitchen" | "living" | "rooftop"
@@ -189,6 +190,8 @@ function buildYouTubeEmbedSrc(opts: {
   videoId: string
   autoplay: boolean
   loop: boolean
+  /** false หลังผู้ใช้แตะ “เปิดเสียง” — ไม่ส่ง mute=1 (อาศัย user gesture) */
+  muteForAutoplay: boolean
 }) {
   const base = `https://www.youtube-nocookie.com/embed/${opts.videoId}`
   const params = new URLSearchParams({
@@ -196,12 +199,18 @@ function buildYouTubeEmbedSrc(opts: {
     rel: "0",
     modestbranding: "1",
   })
+  if (typeof window !== "undefined") {
+    params.set("origin", window.location.origin)
+  }
   if (opts.loop) {
     params.set("loop", "1")
     params.set("playlist", opts.videoId)
   }
   if (opts.autoplay) {
     params.set("autoplay", "1")
+    if (opts.muteForAutoplay) {
+      params.set("mute", "1")
+    }
   }
   return `${base}?${params.toString()}`
 }
@@ -210,6 +219,7 @@ function RoomTourYouTubeVideo() {
   const wrapRef = useRef<HTMLDivElement>(null)
   const [active, setActive] = useState(false)
   const [iframeLoaded, setIframeLoaded] = useState(false)
+  const [soundUnlocked, setSoundUnlocked] = useState(false)
 
   useEffect(() => {
     const root = wrapRef.current
@@ -221,7 +231,11 @@ function RoomTourYouTubeVideo() {
         setActive(true)
         observer.disconnect()
       },
-      { root: null, rootMargin: "0px 0px -8% 0px", threshold: 0.28 }
+      {
+        root: null,
+        rootMargin: "96px 0px 260px 0px",
+        threshold: [0.1, 0.25],
+      }
     )
     observer.observe(root)
     return () => observer.disconnect()
@@ -231,13 +245,17 @@ function RoomTourYouTubeVideo() {
     typeof window !== "undefined" &&
     window.matchMedia("(prefers-reduced-motion: reduce)").matches
 
+  const autoplayOn = active && !reducedMotion
   const iframeSrc = active
     ? buildYouTubeEmbedSrc({
         videoId: ROOM_TOUR_YOUTUBE_ID,
-        autoplay: !reducedMotion,
+        autoplay: autoplayOn,
         loop: true,
+        muteForAutoplay: autoplayOn ? !soundUnlocked : false,
       })
     : undefined
+
+  const showUnmute = autoplayOn && iframeLoaded && !soundUnlocked
 
   return (
     <div
@@ -272,13 +290,14 @@ function RoomTourYouTubeVideo() {
                 <Play className="ml-1 size-8 fill-current opacity-95 sm:size-9" aria-hidden />
               </div>
               <p className="max-w-sm text-sm text-zinc-400">
-                เลื่อนลงมาที่บล็อกนี้ วิดีโอจะโหลดและพยายามเล่นอัตโนมัติพร้อมเสียง
+                เลื่อนมาที่บล็อกนี้ วิดีโอเล่นอัตโนมัติ — แตะปุ่ม “เปิดเสียง” ใต้คลิปหรือไอคอนลำโพงในตัวเล่น
               </p>
             </div>
           )}
 
           {active && iframeSrc && (
             <iframe
+              key={soundUnlocked ? "with-sound" : "muted-autoplay"}
               title="The Pool Villa Space — tour (YouTube)"
               src={iframeSrc}
               className={cn(
@@ -287,10 +306,25 @@ function RoomTourYouTubeVideo() {
               )}
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
               allowFullScreen
-              loading="lazy"
               referrerPolicy="strict-origin-when-cross-origin"
               onLoad={() => setIframeLoaded(true)}
             />
+          )}
+
+          {showUnmute && (
+            <div className="absolute inset-x-0 bottom-0 z-20 flex justify-center p-3 sm:p-4">
+              <button
+                type="button"
+                onClick={() => {
+                  setSoundUnlocked(true)
+                  setIframeLoaded(false)
+                }}
+                className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-zinc-950/85 px-4 py-2.5 text-sm font-semibold text-white shadow-lg backdrop-blur-md transition-colors hover:bg-zinc-900/95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              >
+                <Volume2 className="size-4 shrink-0" aria-hidden />
+                เปิดเสียง
+              </button>
+            </div>
           )}
 
           {active && !iframeLoaded && (
