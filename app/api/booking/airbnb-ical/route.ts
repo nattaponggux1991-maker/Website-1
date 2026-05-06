@@ -1,9 +1,16 @@
-import { randomUUID } from "node:crypto"
+import { mkdir, readFile, writeFile } from "node:fs/promises"
+import path from "node:path"
 
 import { NextResponse } from "next/server"
 import ical from "node-ical"
 
+import type { ICalMergedEventRow } from "@/lib/airbnb-ical-merge"
+import { mergeIcalSnapshots, normalizedIcalUid } from "@/lib/airbnb-ical-merge"
+
 export const runtime = "nodejs"
+export const dynamic = "force-dynamic"
+
+const SERVER_SNAPSHOT_PATH = path.join(process.cwd(), ".cache", "airbnb-ical-merged.json")
 
 function toJsDate(v: unknown): Date | null {
   if (v instanceof Date && !Number.isNaN(v.getTime())) return v
@@ -18,6 +25,38 @@ function summarize(val: unknown): string | null {
     return typeof inner === "string" ? inner.trim() || null : null
   }
   return null
+}
+
+async function readServerSnapshot(): Promise<ICalMergedEventRow[]> {
+  try {
+    const raw = await readFile(SERVER_SNAPSHOT_PATH, "utf8")
+    const parsed = JSON.parse(raw) as { events?: unknown }
+    if (!Array.isArray(parsed.events)) return []
+    return parsed.events.filter(
+      (e): e is ICalMergedEventRow =>
+        e !== null &&
+        typeof e === "object" &&
+        typeof (e as ICalMergedEventRow).uid === "string" &&
+        typeof (e as ICalMergedEventRow).start === "string" &&
+        typeof (e as ICalMergedEventRow).end === "string" &&
+        typeof (e as ICalMergedEventRow).dateOnly === "boolean"
+    )
+  } catch {
+    return []
+  }
+}
+
+async function writeServerSnapshot(events: ICalMergedEventRow[]) {
+  try {
+    await mkdir(path.dirname(SERVER_SNAPSHOT_PATH), { recursive: true })
+    await writeFile(
+      SERVER_SNAPSHOT_PATH,
+      JSON.stringify({ updatedAt: new Date().toISOString(), events }),
+      "utf8"
+    )
+  } catch {
+    /* ระบบถาวรเช่น Vercel serverless ไม่มีการเขียนดิสก์ — merge ฝั่ง client ยังทำงาน */
+  }
 }
 
 export async function GET() {
@@ -36,10 +75,18 @@ export async function GET() {
         Accept: "text/calendar,text/plain;q=0.9,*/*;q=0.8",
         "User-Agent": "BKLuxurySite/1.0 (booking calendar)",
       },
-      next: { revalidate: 1800 },
+      cache: "no-store",
     })
 
     if (!res.ok) {
+      const persisted = await readServerSnapshot()
+      if (persisted.length > 0) {
+        return NextResponse.json({
+          configured: true,
+          updatedAt: new Date().toISOString(),
+          events: persisted,
+        })
+      }
       return NextResponse.json(
         {
           configured: true,
@@ -54,15 +101,7 @@ export async function GET() {
     const raw = await res.text()
     const parsed = ical.sync.parseICS(raw) as Record<string, Record<string, unknown>>
 
-    type OutEvt = {
-      uid: string
-      start: string
-      end: string
-      dateOnly: boolean
-      summary: string | null
-    }
-
-    const events: OutEvt[] = []
+    const fromFeed: ICalMergedEventRow[] = []
 
     for (const comp of Object.values(parsed)) {
       if (!comp || comp.type !== "VEVENT") continue
@@ -70,24 +109,40 @@ export async function GET() {
       if (!start) continue
       let end = toJsDate(comp.end)
       if (!end) end = new Date(start.getTime() + 86400000)
+      const dateOnly = comp.datetype === "DATE" || comp.datetype === "date"
 
-      events.push({
-        uid: typeof comp.uid === "string" ? comp.uid : randomUUID(),
-        start: start.toISOString(),
-        end: end.toISOString(),
-        dateOnly: comp.datetype === "DATE" || comp.datetype === "date",
+      const startISO = start.toISOString()
+      const endISO = end.toISOString()
+
+      fromFeed.push({
+        uid: normalizedIcalUid(comp.uid, startISO, endISO, dateOnly),
+        start: startISO,
+        end: endISO,
+        dateOnly,
         summary: summarize(comp.summary),
       })
     }
 
-    events.sort((a, b) => Date.parse(a.start) - Date.parse(b.start))
+    fromFeed.sort((a, b) => Date.parse(a.start) - Date.parse(b.start))
+
+    const persisted = await readServerSnapshot()
+    const merged = mergeIcalSnapshots(persisted, fromFeed)
+    await writeServerSnapshot(merged)
 
     return NextResponse.json({
       configured: true,
       updatedAt: new Date().toISOString(),
-      events,
+      events: merged,
     })
   } catch {
+    const persisted = await readServerSnapshot()
+    if (persisted.length > 0) {
+      return NextResponse.json({
+        configured: true,
+        updatedAt: new Date().toISOString(),
+        events: persisted,
+      })
+    }
     return NextResponse.json(
       {
         configured: true,

@@ -27,21 +27,48 @@ import {
   RefreshCw,
 } from "lucide-react"
 
+import type { ICalMergedEventRow } from "@/lib/airbnb-ical-merge"
+import { mergeIcalSnapshots, pruneIcalMergedEvents } from "@/lib/airbnb-ical-merge"
+import { isManualCalendarBlockedDay } from "@/lib/manual-calendar-block-dates"
 import { cn } from "@/lib/utils"
-
-type ICalEventRow = {
-  uid: string
-  start: string
-  end: string
-  dateOnly: boolean
-  summary: string | null
-}
 
 type ApiPayload = {
   configured: boolean
   updatedAt?: string
-  events: ICalEventRow[]
+  events: ICalMergedEventRow[]
   error?: string
+}
+
+/** Airbnb iCal มักตัดเหตุการณ์ในอดีตออกจากฟีด — เก็บ snapshot ในเครื่อง + API รวม snapshot บนเซิร์ฟเวอร์ (เมื่อเขียนไฟล์ได้) */
+const ICALL_SNAPSHOT_KEY = "bk-contact-airbnb-ical-events-v1"
+
+function loadIcalSnapshot(): ICalMergedEventRow[] {
+  if (typeof window === "undefined") return []
+  try {
+    const raw = window.localStorage.getItem(ICALL_SNAPSHOT_KEY)
+    if (!raw) return []
+    const parsed = JSON.parse(raw) as unknown
+    if (!Array.isArray(parsed)) return []
+    return parsed.filter(
+      (e): e is ICalMergedEventRow =>
+        e !== null &&
+        typeof e === "object" &&
+        typeof (e as ICalMergedEventRow).uid === "string" &&
+        typeof (e as ICalMergedEventRow).start === "string" &&
+        typeof (e as ICalMergedEventRow).end === "string" &&
+        typeof (e as ICalMergedEventRow).dateOnly === "boolean"
+    )
+  } catch {
+    return []
+  }
+}
+
+function saveIcalSnapshot(events: ICalMergedEventRow[]) {
+  try {
+    window.localStorage.setItem(ICALL_SNAPSHOT_KEY, JSON.stringify(events))
+  } catch {
+    /* quota / privacy mode */
+  }
 }
 
 const WEEK_START = 0
@@ -49,7 +76,7 @@ const WEEK_START = 0
 const WEEK_LABELS_SHORT = ["อา.", "จ.", "อ.", "พ.", "พฤ.", "ศ.", "ส."]
 
 /** ว่างวันนั้นมีคืนที่ถูกจองจาก iCal (all-day = [เริ่ม, สิ้นสุดแบบ exclusive)) */
-function isDayBooked(day: Date, ev: ICalEventRow): boolean {
+function isDayBooked(day: Date, ev: ICalMergedEventRow): boolean {
   const dayStart = startOfDay(day).getTime()
   const dayEnd = endOfDay(day).getTime()
   const evFrom = parseISO(ev.start).getTime()
@@ -65,7 +92,7 @@ function isDayBooked(day: Date, ev: ICalEventRow): boolean {
   return evFrom <= dayEnd && evTo >= dayStart
 }
 
-function anyBookingOnDay(day: Date, events: ICalEventRow[]): boolean {
+function anyBookingOnDay(day: Date, events: ICalMergedEventRow[]): boolean {
   return events.some((ev) => isDayBooked(day, ev))
 }
 
@@ -90,12 +117,32 @@ export function ContactAirbnbCalendar({
         cache: "no-store",
       })
       const json = (await res.json()) as ApiPayload
-      setData(json)
+
+      if (json.configured === false) {
+        setData(json)
+        return
+      }
+
+      const incoming = json.events ?? []
+
+      /* ฟีด iCal มักไม่มีวันที่จองที่ผ่านแล้ว — รวม snapshot จากเซิร์ฟเวอร์ + localStorage */
+      if (!json.error && res.ok) {
+        const merged = mergeIcalSnapshots(loadIcalSnapshot(), incoming)
+        saveIcalSnapshot(merged)
+        setData({ ...json, events: merged })
+      } else {
+        const snap = pruneIcalMergedEvents(loadIcalSnapshot())
+        setData({
+          ...json,
+          events: snap.length ? snap : incoming,
+        })
+      }
     } catch {
+      const snap = pruneIcalMergedEvents(loadIcalSnapshot())
       setData({
         configured: true,
-        events: [],
-        error: "network",
+        events: snap,
+        error: snap.length ? undefined : "network",
       })
     } finally {
       setLoading(false)
@@ -377,7 +424,10 @@ export function ContactAirbnbCalendar({
                 ))}
                 {gridDays.map((day) => {
                   const inMonth = isSameMonth(day, monthStart)
-                  const booked = inMonth && anyBookingOnDay(day, events)
+                  const manualBlock = inMonth && isManualCalendarBlockedDay(day)
+                  const booked =
+                    inMonth &&
+                    (anyBookingOnDay(day, events) || manualBlock)
                   const dayNum = format(day, "d")
                   const longLabel = format(day, "EEEE d LLLL yyyy", { locale: th })
 
@@ -386,7 +436,7 @@ export function ContactAirbnbCalendar({
                       key={day.toISOString()}
                       role="gridcell"
                       tabIndex={-1}
-                      aria-label={`${longLabel} — ${booked ? "มีการเข้าพักในปฏิทิน" : "ว่างในปฏิทิน"}`}
+                      aria-label={`${longLabel} — ${booked ? "มีการเข้าพักหรือปิดตารางแล้ว" : "ว่างในปฏิทิน"}`}
                       className={cn(
                         "flex min-h-10 items-center justify-center rounded-lg px-0.5 py-1 text-sm font-semibold tabular-nums sm:min-h-12 sm:text-base",
                         !inMonth && "opacity-40",
