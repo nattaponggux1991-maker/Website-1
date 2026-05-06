@@ -26,7 +26,7 @@ const facilities = [
     icon: Sparkles,
     name: "Jacuzzi",
     nameTh: "จากุซซี่",
-    description: "จากุซซี่บนชั้น 3 พร้อมวิว",
+    description: "ระบบนวดในสระว่ายน้ำ",
   },
   {
     icon: Wifi,
