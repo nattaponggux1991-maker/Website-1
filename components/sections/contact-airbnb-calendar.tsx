@@ -42,6 +42,16 @@ type ApiPayload = {
 /** Airbnb iCal มักตัดเหตุการณ์ในอดีตออกจากฟีด — เก็บ snapshot ในเครื่อง + API รวม snapshot บนเซิร์ฟเวอร์ (เมื่อเขียนไฟล์ได้) */
 const ICALL_SNAPSHOT_KEY = "bk-contact-airbnb-ical-events-v1"
 
+/** manual booking ที่แอดมินเพิ่มเอง — ใช้ uid prefix `manual:` แยกจาก Airbnb */
+function isManualEvent(ev: { uid?: unknown }): boolean {
+  return typeof ev.uid === "string" && ev.uid.startsWith("manual:")
+}
+
+/**
+ * โหลดเฉพาะเหตุการณ์จาก Airbnb (กรอง manual เก่าที่อาจหลงเหลือใน localStorage จาก
+ * เวอร์ชันก่อนหน้า) — manual booking ต้องเป็น authoritative จาก server เสมอ
+ * ไม่งั้นพอแอดมินลบจะยังโชว์เป็นจองอยู่
+ */
 function loadIcalSnapshot(): ICalMergedEventRow[] {
   if (typeof window === "undefined") return []
   try {
@@ -56,7 +66,8 @@ function loadIcalSnapshot(): ICalMergedEventRow[] {
         typeof (e as ICalMergedEventRow).uid === "string" &&
         typeof (e as ICalMergedEventRow).start === "string" &&
         typeof (e as ICalMergedEventRow).end === "string" &&
-        typeof (e as ICalMergedEventRow).dateOnly === "boolean"
+        typeof (e as ICalMergedEventRow).dateOnly === "boolean" &&
+        !isManualEvent(e as ICalMergedEventRow)
     )
   } catch {
     return []
@@ -65,7 +76,9 @@ function loadIcalSnapshot(): ICalMergedEventRow[] {
 
 function saveIcalSnapshot(events: ICalMergedEventRow[]) {
   try {
-    window.localStorage.setItem(ICALL_SNAPSHOT_KEY, JSON.stringify(events))
+    /* อย่าเก็บ manual events — ปล่อยให้ server เป็น source of truth ของ manual */
+    const onlyAirbnb = events.filter((e) => !isManualEvent(e))
+    window.localStorage.setItem(ICALL_SNAPSHOT_KEY, JSON.stringify(onlyAirbnb))
   } catch {
     /* quota / privacy mode */
   }
@@ -124,17 +137,23 @@ export function ContactAirbnbCalendar({
       }
 
       const incoming = json.events ?? []
+      const incomingAirbnb = incoming.filter((e) => !isManualEvent(e))
+      const incomingManual = incoming.filter((e) => isManualEvent(e))
 
-      /* ฟีด iCal มักไม่มีวันที่จองที่ผ่านแล้ว — รวม snapshot จากเซิร์ฟเวอร์ + localStorage */
+      /*
+       * ฟีด iCal ของ Airbnb มักไม่มีวันที่จองที่ผ่านแล้ว — เก็บ Airbnb snapshot ไว้ใน localStorage
+       * แต่ manual events ใช้ live จาก server เสมอ ไม่งั้นพอแอดมินลบจะยังโชว์ค้าง
+       */
       if (!json.error && res.ok) {
-        const merged = mergeIcalSnapshots(loadIcalSnapshot(), incoming)
-        saveIcalSnapshot(merged)
-        setData({ ...json, events: merged })
+        const mergedAirbnb = mergeIcalSnapshots(loadIcalSnapshot(), incomingAirbnb)
+        saveIcalSnapshot(mergedAirbnb)
+        setData({ ...json, events: [...mergedAirbnb, ...incomingManual] })
       } else {
         const snap = pruneIcalMergedEvents(loadIcalSnapshot())
+        const fallback = snap.length ? snap : incomingAirbnb
         setData({
           ...json,
-          events: snap.length ? snap : incoming,
+          events: [...fallback, ...incomingManual],
         })
       }
     } catch {

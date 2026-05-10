@@ -6,6 +6,7 @@ import ical from "node-ical"
 
 import type { ICalMergedEventRow } from "@/lib/airbnb-ical-merge"
 import { mergeIcalSnapshots, normalizedIcalUid } from "@/lib/airbnb-ical-merge"
+import { manualBookingToIcalEvent, readManualBookings } from "@/lib/manual-bookings"
 
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
@@ -59,13 +60,32 @@ async function writeServerSnapshot(events: ICalMergedEventRow[]) {
   }
 }
 
+async function readManualEvents(): Promise<ICalMergedEventRow[]> {
+  try {
+    const list = await readManualBookings()
+    return list.map(manualBookingToIcalEvent)
+  } catch {
+    return []
+  }
+}
+
+function withManual(
+  events: ICalMergedEventRow[],
+  manual: ICalMergedEventRow[]
+): ICalMergedEventRow[] {
+  if (manual.length === 0) return events
+  return mergeIcalSnapshots(events, manual)
+}
+
 export async function GET() {
   const url = process.env.AIRBNB_ICAL_URL?.trim()
+  const manual = await readManualEvents()
+
   if (!url) {
     return NextResponse.json({
-      configured: false,
+      configured: manual.length > 0,
       updatedAt: new Date().toISOString(),
-      events: [],
+      events: withManual([], manual),
     })
   }
 
@@ -80,11 +100,11 @@ export async function GET() {
 
     if (!res.ok) {
       const persisted = await readServerSnapshot()
-      if (persisted.length > 0) {
+      if (persisted.length > 0 || manual.length > 0) {
         return NextResponse.json({
           configured: true,
           updatedAt: new Date().toISOString(),
-          events: persisted,
+          events: withManual(persisted, manual),
         })
       }
       return NextResponse.json(
@@ -132,15 +152,15 @@ export async function GET() {
     return NextResponse.json({
       configured: true,
       updatedAt: new Date().toISOString(),
-      events: merged,
+      events: withManual(merged, manual),
     })
   } catch {
     const persisted = await readServerSnapshot()
-    if (persisted.length > 0) {
+    if (persisted.length > 0 || manual.length > 0) {
       return NextResponse.json({
         configured: true,
         updatedAt: new Date().toISOString(),
-        events: persisted,
+        events: withManual(persisted, manual),
       })
     }
     return NextResponse.json(
