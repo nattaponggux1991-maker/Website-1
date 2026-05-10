@@ -6,12 +6,14 @@ import ical from "node-ical"
 
 import type { ICalMergedEventRow } from "@/lib/airbnb-ical-merge"
 import { mergeIcalSnapshots, normalizedIcalUid } from "@/lib/airbnb-ical-merge"
+import { getKvClient } from "@/lib/kv-store"
 import { manualBookingToIcalEvent, readManualBookings } from "@/lib/manual-bookings"
 
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
 
 const SERVER_SNAPSHOT_PATH = path.join(process.cwd(), ".cache", "airbnb-ical-merged.json")
+const KV_AIRBNB_KEY = "bk:airbnb-ical:v1"
 
 function toJsDate(v: unknown): Date | null {
   if (v instanceof Date && !Number.isNaN(v.getTime())) return v
@@ -28,26 +30,48 @@ function summarize(val: unknown): string | null {
   return null
 }
 
+function isIcalEventRow(e: unknown): e is ICalMergedEventRow {
+  return (
+    e !== null &&
+    typeof e === "object" &&
+    typeof (e as ICalMergedEventRow).uid === "string" &&
+    typeof (e as ICalMergedEventRow).start === "string" &&
+    typeof (e as ICalMergedEventRow).end === "string" &&
+    typeof (e as ICalMergedEventRow).dateOnly === "boolean"
+  )
+}
+
 async function readServerSnapshot(): Promise<ICalMergedEventRow[]> {
+  const kv = getKvClient()
+  if (kv) {
+    try {
+      const raw = await kv.get(KV_AIRBNB_KEY)
+      if (Array.isArray(raw)) return raw.filter(isIcalEventRow)
+      return []
+    } catch {
+      return []
+    }
+  }
   try {
     const raw = await readFile(SERVER_SNAPSHOT_PATH, "utf8")
     const parsed = JSON.parse(raw) as { events?: unknown }
     if (!Array.isArray(parsed.events)) return []
-    return parsed.events.filter(
-      (e): e is ICalMergedEventRow =>
-        e !== null &&
-        typeof e === "object" &&
-        typeof (e as ICalMergedEventRow).uid === "string" &&
-        typeof (e as ICalMergedEventRow).start === "string" &&
-        typeof (e as ICalMergedEventRow).end === "string" &&
-        typeof (e as ICalMergedEventRow).dateOnly === "boolean"
-    )
+    return parsed.events.filter(isIcalEventRow)
   } catch {
     return []
   }
 }
 
 async function writeServerSnapshot(events: ICalMergedEventRow[]) {
+  const kv = getKvClient()
+  if (kv) {
+    try {
+      await kv.set(KV_AIRBNB_KEY, events)
+    } catch {
+      /* ผ่านไปได้ — ครั้งหน้า fetch ใหม่จากต้นทาง */
+    }
+    return
+  }
   try {
     await mkdir(path.dirname(SERVER_SNAPSHOT_PATH), { recursive: true })
     await writeFile(

@@ -3,6 +3,7 @@ import { mkdir, readFile, writeFile } from "node:fs/promises"
 import path from "node:path"
 
 import type { ICalMergedEventRow } from "@/lib/airbnb-ical-merge"
+import { getKvClient } from "@/lib/kv-store"
 import {
   isValidManualBookingSource,
   manualBookingSourceLabel,
@@ -19,6 +20,7 @@ export {
 } from "@/lib/manual-bookings-shared"
 
 const STORAGE_PATH = path.join(process.cwd(), ".cache", "manual-bookings.json")
+const KV_KEY = "bk:manual-bookings:v1"
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/
 const PHONE_MAX = 40
@@ -74,21 +76,25 @@ function normalizeManualBooking(r: Record<string, unknown>): ManualBooking {
   }
 }
 
-export async function readManualBookings(): Promise<ManualBooking[]> {
+function parseBookingsList(raw: unknown): ManualBooking[] {
+  if (!Array.isArray(raw)) return []
+  return raw
+    .filter(isManualBookingLoose)
+    .map((r) => normalizeManualBooking(r as Record<string, unknown>))
+    .sort((a, b) => a.startDate.localeCompare(b.startDate))
+}
+
+async function readFromFile(): Promise<ManualBooking[]> {
   try {
     const raw = await readFile(STORAGE_PATH, "utf8")
     const parsed = JSON.parse(raw) as { bookings?: unknown }
-    if (!Array.isArray(parsed.bookings)) return []
-    return parsed.bookings
-      .filter(isManualBookingLoose)
-      .map((r) => normalizeManualBooking(r as Record<string, unknown>))
-      .sort((a, b) => a.startDate.localeCompare(b.startDate))
+    return parseBookingsList(parsed.bookings)
   } catch {
     return []
   }
 }
 
-export async function writeManualBookings(bookings: ManualBooking[]): Promise<void> {
+async function writeToFile(bookings: ManualBooking[]): Promise<void> {
   await mkdir(path.dirname(STORAGE_PATH), { recursive: true })
   await writeFile(
     STORAGE_PATH,
@@ -99,6 +105,30 @@ export async function writeManualBookings(bookings: ManualBooking[]): Promise<vo
     ),
     "utf8"
   )
+}
+
+export async function readManualBookings(): Promise<ManualBooking[]> {
+  const kv = getKvClient()
+  if (kv) {
+    try {
+      const raw = await kv.get(KV_KEY)
+      // Upstash JSON ส่งคืนเป็น object/array แล้ว — ไม่ต้อง JSON.parse
+      return parseBookingsList(raw)
+    } catch (e) {
+      console.error("[manual-bookings] KV read failed", e)
+      return []
+    }
+  }
+  return readFromFile()
+}
+
+export async function writeManualBookings(bookings: ManualBooking[]): Promise<void> {
+  const kv = getKvClient()
+  if (kv) {
+    await kv.set(KV_KEY, bookings)
+    return
+  }
+  await writeToFile(bookings)
 }
 
 export type ValidatedBookingFields = {
