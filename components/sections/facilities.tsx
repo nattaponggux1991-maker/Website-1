@@ -20,7 +20,7 @@ const facilities = [
     icon: Waves,
     name: "Private Pool",
     nameTh: "สระว่ายน้ำส่วนตัว",
-    description: "สระว่ายน้ำพร้อมระบบน้ำเกลือ",
+    description: "สระว่ายน้ำพร้อมระบบน้ำแร่",
   },
   {
     icon: Sparkles,

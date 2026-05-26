@@ -6,8 +6,6 @@ export const MANUALLY_BLOCKED_DATES_ISO = [
   "2026-05-02",
   "2026-05-03",
   "2026-05-06",
-  "2026-06-01",
-  "2026-06-02",
 ] as const
 
 const manuallyBlockedDatesSet = new Set<string>(MANUALLY_BLOCKED_DATES_ISO)
