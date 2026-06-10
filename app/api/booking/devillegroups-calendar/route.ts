@@ -9,22 +9,17 @@ import {
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
 
-function readPropertyId(): string | null {
+/** BK1 Luxury บน De Ville Groups — ใช้เมื่อไม่ได้ตั้ง DEVILLEGROUPS_PROPERTY_ID บนโฮสต์ */
+const DEFAULT_PROPERTY_ID = "2835"
+
+function readPropertyId(): string {
   const id = process.env.DEVILLEGROUPS_PROPERTY_ID?.trim()
-  return id || null
+  return id || DEFAULT_PROPERTY_ID
 }
 
 export async function GET(req: NextRequest) {
   const propertyId = readPropertyId()
   const month = req.nextUrl.searchParams.get("month")?.trim() ?? ""
-
-  if (!propertyId) {
-    return NextResponse.json({
-      configured: false,
-      updatedAt: new Date().toISOString(),
-      bookedDays: [] as string[],
-    })
-  }
 
   if (!isValidCalendarMonth(month)) {
     return NextResponse.json(
