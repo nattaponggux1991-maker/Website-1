@@ -1,10 +1,10 @@
 "use client"
 
-import { ArrowRight, Flame, ShieldCheck, Sparkles } from "lucide-react"
+import { ArrowRight, Sparkles } from "lucide-react"
 
 import type { OtaBrandIconKey } from "@/components/icons/ota-brand-icons"
 import { OTA_BRAND_ICONS } from "@/components/icons/ota-brand-icons"
-import { ContactAirbnbCalendar } from "@/components/sections/contact-airbnb-calendar"
+import { AvailabilityCalendar } from "@/components/sections/availability-calendar"
 import { cn } from "@/lib/utils"
 
 function envTrim(v: string | undefined): string {
@@ -97,27 +97,6 @@ function ChannelTile({
   )
 }
 
-function BlinkingWaitingDots({
-  sizeClassName = "size-2 sm:size-2.5",
-}: {
-  sizeClassName?: string
-}) {
-  return (
-    <span className="inline-flex items-center gap-0.5 border-0 px-px py-px align-middle" aria-hidden>
-      {[0, 1, 2].map((i) => (
-        <span
-          key={i}
-          className={cn(
-            "shrink-0 rounded-full bg-primary/90 shadow-sm shadow-primary/20 motion-safe:[animation-duration:0.88s] motion-reduce:animate-none motion-reduce:opacity-70 motion-safe:animate-pulse",
-            sizeClassName
-          )}
-          style={{ animationDelay: `${i * 140}ms` }}
-        />
-      ))}
-    </span>
-  )
-}
-
 const CHANNEL_ROWS: Omit<ChannelTileProps, "href">[] = [
   {
     nameTh: "Line Official Account",
@@ -187,48 +166,15 @@ export function BookingHubSection() {
               เช็กปฏิทินและเลือกช่องทางที่จองได้ทันที
             </span>
           </h2>
-          <p className="mx-auto mb-8 max-w-2xl text-pretty text-base leading-relaxed text-muted-foreground md:text-lg">
-            เราติดตั้งลิงก์พร้อมจองจาก
-            Line OA, Facebook และ OTA เจ้าใหญ่ เพื่อให้คุณจองเข้าวันที่ต้องการเข้าพักได้เลยแบบง่ายๆ
+          <p className="mx-auto max-w-2xl text-pretty text-base leading-relaxed text-muted-foreground md:text-lg">
+            เราติดตั้งลิงก์พร้อมจองจาก Line OA, Facebook และ OTA
+            เพื่อให้คุณจองเลือกจองวันที่ต้องการเข้าพักได้เลยแบบง่ายๆ
           </p>
-          <div className="mx-auto grid w-full max-w-3xl grid-cols-1 gap-3 text-left sm:gap-3 md:grid-cols-2 md:gap-3.5">
-            <aside className="flex h-full min-h-0 gap-3 rounded-xl border border-primary/22 bg-gradient-to-br from-primary/10 to-primary/[0.03] px-3.5 py-3 shadow-sm backdrop-blur-sm sm:px-4 sm:py-3.5">
-              <div
-                aria-hidden
-                className="mt-px flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/20 text-primary"
-              >
-                <Flame className="size-4" aria-hidden strokeWidth={2} />
-              </div>
-              <div className="min-w-0 flex-1 space-y-1.5">
-                <p className="text-sm font-semibold leading-snug text-foreground md:text-[0.9375rem] md:leading-snug">
-                  <span className="inline-flex flex-wrap items-center gap-x-2 gap-y-1">
-                    <span>มีลูกค้ากำลังเลือกวันอยู่</span>
-                    <BlinkingWaitingDots />
-                  </span>
-                </p>
-                <p className="text-xs font-medium leading-relaxed text-muted-foreground md:text-[0.8125rem]">
-                  แนะนำให้จองก่อนเต็ม
-                </p>
-              </div>
-            </aside>
-
-            <aside className="flex h-full min-h-0 gap-3 rounded-xl border border-border bg-card px-3.5 py-3 shadow-sm sm:px-4 sm:py-3.5">
-              <div
-                aria-hidden
-                className="mt-px flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/12 text-primary"
-              >
-                <ShieldCheck className="size-4" aria-hidden strokeWidth={2} />
-              </div>
-              <p className="text-sm font-semibold leading-snug text-foreground md:text-[0.9375rem] md:leading-snug">
-                เชื่อมจากปฏิทินจองจริง — ควรเลือกวันที่และยืนยันรายละเอียดบนช่องทางที่จอง
-              </p>
-            </aside>
-          </div>
         </div>
 
         <div className="grid items-start gap-10 lg:grid-cols-2 lg:gap-12 xl:gap-16">
           <div className="min-w-0">
-            <ContactAirbnbCalendar variant="light" />
+            <AvailabilityCalendar variant="light" />
           </div>
 
           <div className="min-w-0 space-y-5">
@@ -237,7 +183,7 @@ export function BookingHubSection() {
                 เลือกช่องทางของคุณ
               </p>
               <h3 className="mt-2 text-balance font-bold leading-tight text-foreground md:text-2xl">
-                อยากจองผ่านช่องไหน เลื่อนลิสต์แล้วกดเข้าระบบทันที
+                เลือกจองผ่านช่องทางไหน เลื่อนลิสต์แล้วกดเข้าระบบทันที
               </h3>
 
               <ul className="mt-8 grid gap-3 sm:grid-cols-1 sm:gap-3">

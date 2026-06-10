@@ -61,7 +61,7 @@ export function HeroSection() {
               }}
               className="px-8 py-4 bg-primary text-primary-foreground rounded-full font-semibold text-lg hover:bg-accent transition-all shadow-lg hover:shadow-xl hover:scale-105"
             >
-              สำรวจห้องพัก
+              ดูห้องพัก
             </a>
             <a
               href="#booking"
