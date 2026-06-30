@@ -16,12 +16,14 @@ import {
   MicVocal,
   CircleDot,
   Waves,
+  WavesArrowDown,
+  DropletOff,
   Play,
   Film,
   Volume2,
 } from "lucide-react"
 
-type RoomVariant = "bedroom" | "kitchen" | "living" | "rooftop"
+type RoomVariant = "bedroom" | "kitchen" | "living" | "rooftop" | "mineral-pool"
 
 type RoomListing = {
   name: string
@@ -84,7 +86,7 @@ const rooms: RoomListing[] = [
     floor: "2nd Floor · ชั้น 2",
     beds: "1 King Bed (6 ft.)",
     bedsTh: "เตียง 6 ฟุต 1 เตียง",
-    features: ["En-suite Bathroom", "Bathtub", "ห้องน้ำในตัว", "อ่างอาบน้ำ"],
+    features: ["En-suite Bathroom", "Bathtub", "ห้องน้ำในตัว"],
     images: [
       "https://img1.pic.in.th/images/S__11059217_0.jpg",
       "https://img2.pic.in.th/S__11059218_0.jpg",
@@ -120,7 +122,7 @@ const rooms: RoomListing[] = [
     floor: "3rd Floor · ชั้น 3",
     beds: "1 King Bed (6 ft.)",
     bedsTh: "เตียง 6 ฟุต 1 เตียง",
-    features: ["En-suite Bathroom", "ห้องน้ำในตัว"],
+    features: ["En-suite powder room", "No shower", "Bathtub"],
     images: [
       "https://img2.pic.in.th/S__15802483.jpg",
       "https://img1.pic.in.th/images/S__15802484.jpg",
@@ -130,13 +132,13 @@ const rooms: RoomListing[] = [
     isMaster: false,
   },
   {
-    name: "Rooftop & Swimming Pool",
-    nameTh: "รูฟท็อปและสระว่ายน้ำ",
-    floor: "1st Floor & 3rd Floor · ชั้น 1 & 3",
-    variant: "rooftop",
-    summaryEn: "Rooftop & Swimming Pool",
-    summaryTh: "รูฟท็อปและสระว่ายน้ำ",
-    features: ["Shared Bathroom", "ห้องน้ำส่วนรวม"],
+    name: "Mineral pool",
+    nameTh: "สระว่ายน้ำระบบน้ำแร่",
+    floor: "1st Floor · ชั้น 1",
+    variant: "mineral-pool",
+    summaryEn: "Mineral pool",
+    summaryTh: "สระว่ายน้ำระบบน้ำแร่",
+    features: ["Swimming pool depth 1.3 m"],
     images: [
       "https://img1.pic.in.th/images/LINE_ALBUM_final-pic_260502_11.jpg",
       "https://img2.pic.in.th/LINE_ALBUM_final-pic_260502_15.jpg",
@@ -198,6 +200,61 @@ const rooms: RoomListing[] = [
 
 /** [YouTube — Pool Villa tour](https://youtu.be/5PRN2WujoGw) */
 const ROOM_TOUR_YOUTUBE_ID = "5PRN2WujoGw"
+
+function getRoomFeatureIcon(feature: string, variant?: RoomVariant) {
+  if (
+    variant === "rooftop" &&
+    !feature.includes("Bathroom") &&
+    !feature.includes("ห้องน้ำ")
+  ) {
+    return null
+  }
+
+  const lower = feature.toLowerCase()
+
+  if (
+    feature.includes("Bathroom") ||
+    feature.includes("ห้องน้ำ") ||
+    lower.includes("powder room")
+  ) {
+    return <Bath className="w-3 h-3 shrink-0" />
+  }
+  if (lower.includes("no shower")) {
+    return <DropletOff className="w-3 h-3 shrink-0" />
+  }
+  if (feature.includes("Bathtub") || feature.includes("อ่าง")) {
+    return <Sparkles className="w-3 h-3 shrink-0" />
+  }
+  if (lower.includes("swimming pool depth") || lower.includes("pool depth")) {
+    return <WavesArrowDown className="w-3 h-3 shrink-0" />
+  }
+  if (feature.includes("Garden") || feature.includes("สวน")) {
+    return <Trees className="w-3 h-3 shrink-0 text-secondary-foreground/90" />
+  }
+  if (
+    feature.includes("Rooftop") ||
+    feature.includes("ดาดฟ้า") ||
+    feature.includes("rooftop")
+  ) {
+    return <Landmark className="w-3 h-3 shrink-0 opacity-90" />
+  }
+  if (feature.includes("โต๊ะพูล")) {
+    return <CircleDot className="w-3 h-3 shrink-0 opacity-90" aria-hidden />
+  }
+  if (feature.includes("คาราโอเกีย") || feature.includes("คาราโอเกะ")) {
+    return <MicVocal className="w-3 h-3 shrink-0" />
+  }
+  if (
+    feature.includes("ครัว") ||
+    feature.includes("เตา") ||
+    feature.includes("ภาชนะ") ||
+    feature.includes("ไฟฟ้า")
+  ) {
+    return <CookingPot className="w-3 h-3 shrink-0 opacity-90" />
+  }
+
+  return null
+}
 
 function buildYouTubeEmbedSrc(opts: {
   videoId: string
@@ -666,7 +723,8 @@ export function RoomsSection() {
               <div className="p-6">
                 {(room.variant === "kitchen" ||
                   room.variant === "living" ||
-                  room.variant === "rooftop") &&
+                  room.variant === "rooftop" ||
+                  room.variant === "mineral-pool") &&
                 room.summaryEn &&
                 room.summaryTh ? (
                   <div className="flex items-start gap-3 mb-4">
@@ -675,6 +733,8 @@ export function RoomsSection() {
                         <CookingPot className="w-5 h-5 text-primary" />
                       ) : room.variant === "living" ? (
                         <Sofa className="w-5 h-5 text-primary" />
+                      ) : room.variant === "mineral-pool" ? (
+                        <Waves className="w-5 h-5 text-primary" aria-hidden />
                       ) : (
                         <>
                           <Landmark className="w-4 h-4 text-primary" aria-hidden />
@@ -714,36 +774,7 @@ export function RoomsSection() {
                       key={idx}
                       className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-secondary rounded-full text-xs font-medium text-secondary-foreground"
                     >
-                      {(room.variant !== "rooftop" ||
-                        feature.includes("Bathroom") ||
-                        feature.includes("ห้องน้ำ")) &&
-                        (feature.includes("Bathroom") || feature.includes("ห้องน้ำ") ? (
-                          <Bath className="w-3 h-3 shrink-0" />
-                        ) : room.variant !== "rooftop" &&
-                          (feature.includes("Bathtub") || feature.includes("อ่าง")) ? (
-                          <Sparkles className="w-3 h-3 shrink-0" />
-                        ) : room.variant !== "rooftop" &&
-                          (feature.includes("Garden") || feature.includes("สวน")) ? (
-                          <Trees className="w-3 h-3 shrink-0 text-secondary-foreground/90" />
-                        ) : room.variant !== "rooftop" &&
-                          (feature.includes("Rooftop") ||
-                          feature.includes("ดาดฟ้า") ||
-                          feature.includes("rooftop")) ? (
-                          <Landmark className="w-3 h-3 shrink-0 opacity-90" />
-                        ) : room.variant !== "rooftop" &&
-                          feature.includes("โต๊ะพูล") ? (
-                          <CircleDot className="w-3 h-3 shrink-0 opacity-90" aria-hidden />
-                        ) : room.variant !== "rooftop" &&
-                          (feature.includes("คาราโอเกีย") ||
-                            feature.includes("คาราโอเกะ")) ? (
-                          <MicVocal className="w-3 h-3 shrink-0" />
-                        ) : room.variant !== "rooftop" &&
-                          (feature.includes("ครัว") ||
-                            feature.includes("เตา") ||
-                            feature.includes("ภาชนะ") ||
-                            feature.includes("ไฟฟ้า")) ? (
-                          <CookingPot className="w-3 h-3 shrink-0 opacity-90" />
-                        ) : null)}
+                      {getRoomFeatureIcon(feature, room.variant)}
                       {feature}
                     </span>
                   ))}
