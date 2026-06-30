@@ -10,9 +10,9 @@ const kanit = Kanit({
 })
 
 export const metadata: Metadata = {
-  title: 'BK Luxury Pool Villa Pattaya | สระน้ำแร่ส่วนตัว 4 ห้องนอน',
+  title: 'BK Luxury Pool Villa Pattaya | สระน้ำแร่ส่วนตัว 5 ห้องนอน',
   description:
-    'พูลวิลล่า 4 ห้องนอน พัทยา สระว่ายน้ำระบบน้ำแร่ส่วนตัว รองรับถึง 16 ท่าน | Mineral-water private pool villa, Pattaya.',
+    'พูลวิลล่า 5 ห้องนอน พัทยา สระว่ายน้ำระบบน้ำแร่ส่วนตัว รองรับถึง 16 ท่าน | Mineral-water private pool villa, Pattaya.',
   keywords: [
     'pool villa',
     'พูลวิลล่า',
@@ -21,7 +21,7 @@ export const metadata: Metadata = {
     'mineral pool',
     'ที่พัก',
     'vacation rental',
-    '4 bedroom',
+    '5 bedroom',
   ],
 }
 

@@ -115,6 +115,21 @@ const rooms: RoomListing[] = [
     isMaster: false,
   },
   {
+    name: "Bedroom 5",
+    nameTh: "ห้องนอน 5",
+    floor: "3rd Floor · ชั้น 3",
+    beds: "1 King Bed (6 ft.)",
+    bedsTh: "เตียง 6 ฟุต 1 เตียง",
+    features: ["En-suite Bathroom", "ห้องน้ำในตัว"],
+    images: [
+      "https://img2.pic.in.th/S__15802483.jpg",
+      "https://img1.pic.in.th/images/S__15802484.jpg",
+      "https://img1.pic.in.th/images/LINE_ALBUM_-BK1_260502_25.jpg",
+      
+    ],
+    isMaster: false,
+  },
+  {
     name: "Rooftop & Swimming Pool",
     nameTh: "รูฟท็อปและสระว่ายน้ำ",
     floor: "1st Floor & 3rd Floor · ชั้น 1 & 3",
@@ -128,8 +143,6 @@ const rooms: RoomListing[] = [
       "https://img1.pic.in.th/images/LINE_ALBUM_final-pic_260502_17.jpg",
       "https://img2.pic.in.th/LINE_ALBUM_final-pic_260502_18.jpg",
       "https://img1.pic.in.th/images/LINE_ALBUM_final-pic_260502_35.jpg",
-      "https://img1.pic.in.th/images/LINE_ALBUM_final-pic_260502_52.jpg",
-      "https://img2.pic.in.th/LINE_ALBUM_new-bkluxury_260331_6.jpg",
       "https://img2.pic.in.th/LINE_ALBUM_new-bkluxury_260331_7.jpg",
     ],
     isMaster: false,

@@ -3,7 +3,7 @@
 import { ChevronDown, Bed, Bath, Users, Star, Droplets } from "lucide-react"
 
 const stats = [
-  { icon: Bed, value: "4", label: "ห้องนอน", labelEn: "Bedrooms" },
+  { icon: Bed, value: "5", label: "ห้องนอน", labelEn: "Bedrooms" },
   { icon: Bath, value: "6", label: "ห้องน้ำในตัว", labelEn: "En-suite" },
   { icon: Users, value: "16", label: "รองรับสูงสุด", labelEn: "Max Guests" },
   { icon: Star, value: "7", label: "เตียง", labelEn: "Beds" },
@@ -38,7 +38,7 @@ export function HeroSection() {
           {/* Title */}
           <h1 className="text-4xl md:text-6xl lg:text-7xl font-bold text-card mb-6 leading-tight text-balance">
             <span className="block">
-              พูลวิลล่า 4 ห้องนอนพร้อม
+              พูลวิลล่า 5 ห้องนอนพร้อม
               <span className="text-primary">สระว่ายน้ำระบบน้ำแร่</span>
             </span>
           </h1>
@@ -48,7 +48,7 @@ export function HeroSection() {
             ว่ายน้ำฟินในสระน้ำแร่เหมือนมีมุมพักผ่อนส่วนตัวระดับรีสอร์ท — พักเป็นกลุ่มครอบครัวหรือเพื่อนฝูง พื้นที่กว้าง ความเป็นส่วนตัวเต็มที่
           </p>
           <p className="mb-12 max-w-2xl mx-auto text-base md:text-lg text-card/58">
-            Mineral-water private pool · 4-bedroom luxury villa
+            Mineral-water private pool · 5-bedroom luxury villa
           </p>
 
           {/* CTA Buttons */}
