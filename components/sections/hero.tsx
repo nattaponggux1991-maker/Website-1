@@ -6,7 +6,7 @@ const stats = [
   { icon: Bed, value: "5", label: "ห้องนอน", labelEn: "Bedrooms" },
   { icon: Bath, value: "6", label: "ห้องน้ำในตัว", labelEn: "En-suite" },
   { icon: Users, value: "16", label: "รองรับสูงสุด", labelEn: "Max Guests" },
-  { icon: Star, value: "7", label: "เตียง", labelEn: "Beds" },
+  { icon: Star, value: "8", label: "เตียง", labelEn: "Beds" },
 ]
 
 export function HeroSection() {
