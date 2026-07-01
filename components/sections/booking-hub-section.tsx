@@ -1,6 +1,7 @@
 "use client"
 
 import { ArrowRight, Sparkles } from "lucide-react"
+import { useTranslations } from "next-intl"
 
 import type { OtaBrandIconKey } from "@/components/icons/ota-brand-icons"
 import { OTA_BRAND_ICONS } from "@/components/icons/ota-brand-icons"
@@ -20,21 +21,28 @@ const bookingUrls = {
   tripCom: envTrim(process.env.NEXT_PUBLIC_BOOKING_TRIP_COM_URL),
 } as const
 
-type ChannelTileProps = {
-  nameTh: string
-  nameEn: string
-  brandKey: OtaBrandIconKey
-  href: string
-}
+const CHANNEL_CONFIG = [
+  { key: "line", brandKey: "line" as OtaBrandIconKey, href: bookingUrls.lineOa },
+  { key: "facebook", brandKey: "facebook" as OtaBrandIconKey, href: bookingUrls.facebook },
+  { key: "airbnb", brandKey: "airbnb" as OtaBrandIconKey, href: bookingUrls.airbnb },
+  { key: "agoda", brandKey: "agoda" as OtaBrandIconKey, href: bookingUrls.agoda },
+  { key: "bookingCom", brandKey: "bookingdotcom" as OtaBrandIconKey, href: bookingUrls.bookingCom },
+  { key: "tripCom", brandKey: "tripdotcom" as OtaBrandIconKey, href: bookingUrls.tripCom },
+]
 
 function ChannelTile({
-  nameTh,
-  nameEn,
+  channelKey,
   brandKey,
   href,
-}: ChannelTileProps) {
+}: {
+  channelKey: string
+  brandKey: OtaBrandIconKey
+  href: string
+}) {
+  const t = useTranslations("booking")
   const live = href.length > 0
   const BrandIcon = OTA_BRAND_ICONS[brandKey]
+
   const content = (
     <>
       <div
@@ -44,7 +52,6 @@ function ChannelTile({
         <BrandIcon
           className={cn(
             "block shrink-0",
-            /** w-auto + max-h บน SVG ทำให้บางมือถือ (Safari) ความกว้างเป็น 0 — ระบุ h/w ชัดเจน */
             brandKey === "agoda"
               ? "h-9 w-[4.25rem] max-w-[min(100%,5.5rem)] sm:h-10 sm:w-[4.75rem]"
               : "h-9 min-h-9 w-9 min-w-9 sm:h-10 sm:w-10 sm:min-h-10 sm:min-w-10"
@@ -53,13 +60,13 @@ function ChannelTile({
       </div>
       <div className="relative z-[1] min-w-0 flex-1">
         <p className="text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground sm:text-sm sm:tracking-[0.1em]">
-          {nameEn}
+          {t(`channels.${channelKey}.nameSecondary`)}
         </p>
-        <p className="truncate text-xl font-bold text-foreground sm:text-2xl">{nameTh}</p>
+        <p className="truncate text-xl font-bold text-foreground sm:text-2xl">
+          {t(`channels.${channelKey}.namePrimary`)}
+        </p>
         {!live ? (
-          <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-            เปิดให้เมื่อมีลิงก์จากเจ้าของประกาศ
-          </p>
+          <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{t("awaitingLink")}</p>
         ) : null}
       </div>
       {live ? (
@@ -68,7 +75,7 @@ function ChannelTile({
         </span>
       ) : (
         <span className="relative z-[1] shrink-0 rounded-full border border-dashed border-border px-3 py-1 text-[11px] font-medium text-muted-foreground">
-          รอลิงก์
+          {t("pendingLink")}
         </span>
       )}
     </>
@@ -79,66 +86,17 @@ function ChannelTile({
 
   if (live) {
     return (
-      <a
-        href={href}
-        target="_blank"
-        rel="noopener noreferrer"
-        className={cn(cardClass, "no-underline")}
-      >
+      <a href={href} target="_blank" rel="noopener noreferrer" className={cn(cardClass, "no-underline")}>
         {content}
       </a>
     )
   }
 
-  return (
-    <div className={cn(cardClass, "cursor-default opacity-[0.88] saturate-[0.85]")}>
-      {content}
-    </div>
-  )
+  return <div className={cn(cardClass, "cursor-default opacity-[0.88] saturate-[0.85]")}>{content}</div>
 }
 
-const CHANNEL_ROWS: Omit<ChannelTileProps, "href">[] = [
-  {
-    nameTh: "Line Official Account",
-    nameEn: "Line OA",
-    brandKey: "line",
-  },
-  {
-    nameTh: "Facebook",
-    nameEn: "Facebook Page",
-    brandKey: "facebook",
-  },
-  {
-    nameTh: "Airbnb",
-    nameEn: "Airbnb Listing",
-    brandKey: "airbnb",
-  },
-  {
-    nameTh: "Agoda",
-    nameEn: "Agoda.com",
-    brandKey: "agoda",
-  },
-  {
-    nameTh: "Booking.com",
-    nameEn: "Booking.com",
-    brandKey: "bookingdotcom",
-  },
-  {
-    nameTh: "Trip.com",
-    nameEn: "Trip.com",
-    brandKey: "tripdotcom",
-  },
-]
-
 export function BookingHubSection() {
-  const hrefByIndex = [
-    bookingUrls.lineOa,
-    bookingUrls.facebook,
-    bookingUrls.airbnb,
-    bookingUrls.agoda,
-    bookingUrls.bookingCom,
-    bookingUrls.tripCom,
-  ] as const
+  const t = useTranslations("booking")
 
   return (
     <section
@@ -158,17 +116,16 @@ export function BookingHubSection() {
         <div className="mx-auto mb-12 max-w-3xl text-center md:mb-16">
           <span className="mb-4 inline-flex items-center justify-center gap-2 rounded-full border border-primary/30 bg-card px-5 py-2 text-sm font-semibold text-primary shadow-sm">
             <Sparkles className="size-4" aria-hidden />
-            จองที่พัก · Book your stay
+            {t("badge")}
           </span>
           <h2 className="mb-4 text-balance border-0 text-3xl font-extrabold tracking-tight text-foreground outline-none md:text-5xl">
-            พร้อมล็อกวันแล้ว?
+            {t("title")}
             <span className="mt-2 block text-2xl font-bold text-primary md:text-4xl md:tracking-tight">
-              เช็กปฏิทินและเลือกช่องทางที่จองได้ทันที
+              {t("titleSub")}
             </span>
           </h2>
           <p className="mx-auto max-w-2xl text-pretty text-base leading-relaxed text-muted-foreground md:text-lg">
-            เราติดตั้งลิงก์พร้อมจองจาก Line OA, Facebook และ OTA
-            เพื่อให้คุณจองเลือกจองวันที่ต้องการเข้าพักได้เลยแบบง่ายๆ
+            {t("intro")}
           </p>
         </div>
 
@@ -180,30 +137,26 @@ export function BookingHubSection() {
           <div className="min-w-0 space-y-5">
             <div className="rounded-3xl border-2 border-dashed border-primary/35 bg-card/95 p-6 shadow-lg shadow-black/[0.04] backdrop-blur-sm md:p-8">
               <p className="text-sm font-semibold uppercase tracking-[0.12em] text-primary md:text-[0.9375rem] md:tracking-[0.1em]">
-                เลือกช่องทางของคุณ
+                {t("channelLabel")}
               </p>
               <h3 className="mt-2 text-balance font-bold leading-tight text-foreground md:text-2xl">
-                เลือกจองผ่านช่องทางไหน เลื่อนลิสต์แล้วกดเข้าระบบทันที
+                {t("channelTitle")}
               </h3>
 
               <ul className="mt-8 grid gap-3 sm:grid-cols-1 sm:gap-3">
-                {CHANNEL_ROWS.map((ch, i) => (
-                  <li key={ch.nameEn}>
-                    <ChannelTile {...ch} href={hrefByIndex[i] ?? ""} />
+                {CHANNEL_CONFIG.map((ch) => (
+                  <li key={ch.key}>
+                    <ChannelTile channelKey={ch.key} brandKey={ch.brandKey} href={ch.href} />
                   </li>
                 ))}
               </ul>
 
               <p className="mt-8 text-center text-xs leading-relaxed text-muted-foreground">
-                โปรฯ และเงื่อนไขระหว่าง{" "}
-                <strong className="font-medium text-foreground">Line · Facebook · OTA </strong>
-                อาจไม่เหมือนกัน — เสนอความว่างจากปฏิทินเป็นคู่มือก่อนจำกัดวันที่ แล้วยืนยันรายละเอียดครั้งสุดท้ายในแพลตฟอร์มที่จองครับ
+                {t("disclaimer")}
               </p>
             </div>
 
-            <p className="text-center text-sm text-muted-foreground">
-              เจอปัญหาเลือกวันไม่ตรง? ทัก LINE เราส่งสกรีนช็อตวันที่ — เราช่วยเช็กให้
-            </p>
+            <p className="text-center text-sm text-muted-foreground">{t("helpHint")}</p>
           </div>
         </div>
       </div>

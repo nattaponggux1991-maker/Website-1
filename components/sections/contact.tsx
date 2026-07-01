@@ -2,14 +2,14 @@
 
 import type { ReactNode } from "react"
 import { ExternalLink, MapPinned, Navigation, Phone } from "lucide-react"
+import { useLocale, useTranslations } from "next-intl"
 
 import { IconLineBrand } from "@/components/icons/ota-brand-icons"
 import { cn } from "@/lib/utils"
+import type { Locale } from "@/i18n/routing"
 
 const PHONE_DISPLAY = "098-123-1883"
 const PHONE_HREF = "tel:+66981231883"
-
-/** ลิงก์ LINE ใช้ ID ASCII มาตรฐาน — ข้อความแสดงใช้รูปแบบที่เจ้าของให้มาเพื่อให้สะดุดตา */
 const LINE_ID_DISPLAY = "@𝗯𝗸𝗹𝘂𝘅𝘂𝗿𝘆𝟵𝟵𝟵"
 const LINE_HREF = "https://line.me/R/ti/p/@bkluxury999"
 
@@ -21,14 +21,14 @@ const MAPS_DIRECTIONS_URL =
 const MAP_PLACE_HINT =
   "Bk luxury pool villa 26/378 Soi Khao ถนน แยกเขามะกอก เมืองพัทยา อำเภอบางละมุง ชลบุรี 20150"
 
-/** ถ้ามี Embed URL จาก Google Maps (เมนู แชร์ › แผนที่ › แทรกแผนที่) ให้ใส่ใน NEXT_PUBLIC_GOOGLE_MAPS_EMBED_SRC — ถ้าไม่ใส่ จะใช้คำค้นหาที่อยู่ + output=embed */
-function resolveMapEmbedSrc(): string {
+function resolveMapEmbedSrc(locale: Locale): string {
   const fromEnv =
     typeof process.env.NEXT_PUBLIC_GOOGLE_MAPS_EMBED_SRC === "string"
       ? process.env.NEXT_PUBLIC_GOOGLE_MAPS_EMBED_SRC.trim()
       : ""
   if (fromEnv) return fromEnv
-  return `https://www.google.com/maps?q=${encodeURIComponent(MAP_PLACE_HINT)}&hl=th&z=16&output=embed`
+  const hl = locale === "zh" ? "zh-CN" : locale === "en" ? "en" : "th"
+  return `https://www.google.com/maps?q=${encodeURIComponent(MAP_PLACE_HINT)}&hl=${hl}&z=16&output=embed`
 }
 
 function ContactAction({
@@ -56,7 +56,9 @@ function ContactAction({
 }
 
 export function ContactSection() {
-  const mapSrc = resolveMapEmbedSrc()
+  const t = useTranslations("contact")
+  const locale = useLocale() as Locale
+  const mapSrc = resolveMapEmbedSrc(locale)
 
   return (
     <section
@@ -76,17 +78,16 @@ export function ContactSection() {
         <div className="mx-auto mb-12 max-w-3xl text-center md:mb-16">
           <span className="mb-4 inline-flex items-center gap-2 rounded-full border border-primary/30 bg-card px-5 py-2 text-sm font-semibold text-primary shadow-sm">
             <MapPinned className="size-4" aria-hidden />
-            ที่ตั้งและติดต่อ · Visit us
+            {t("badge")}
           </span>
           <h2 className="mb-4 text-balance text-3xl font-extrabold tracking-tight text-foreground md:text-5xl">
-            มาเที่ยวพัทยา
+            {t("title")}
             <span className="mt-2 block text-2xl font-bold text-primary md:text-4xl md:tracking-tight">
-              ดูที่พักบนแผนที่และทักเราได้ทันที
+              {t("titleSub")}
             </span>
           </h2>
           <p className="mx-auto max-w-2xl text-pretty text-base leading-relaxed text-muted-foreground md:text-lg">
-            ซูมและลากแผนที่ด้านล่างได้ตามปกติ บนมือถือกดโทรหรือเปิด LINE ได้จากการ์ดด้านข้าง —
-            หรือกดนำทางเพื่อเปิด Google Maps ไปยังพิกัดที่พักโดยตรง
+            {t("intro")}
           </p>
         </div>
 
@@ -97,7 +98,7 @@ export function ContactSection() {
               className="pointer-events-none absolute inset-0 z-10 rounded-[1.75rem] shadow-[inset_0_0_0_1px_rgba(255,255,255,0.12)]"
             />
             <iframe
-              title="แผนที่ BK Luxury Pool Villa — Google Maps"
+              title={t("mapTitle")}
               src={mapSrc}
               className="absolute inset-0 h-full w-full border-0"
               loading="lazy"
@@ -109,10 +110,10 @@ export function ContactSection() {
           <div className="flex flex-col justify-center gap-6">
             <div className="rounded-[1.75rem] border-2 border-dashed border-primary/35 bg-card/95 p-6 shadow-lg shadow-black/[0.04] backdrop-blur-sm md:p-8">
               <p className="text-xs font-semibold uppercase tracking-[0.14em] text-primary">
-                ติดต่อทีมที่พัก
+                {t("cardLabel")}
               </p>
               <h3 className="mt-2 text-balance text-xl font-bold leading-tight text-foreground md:text-2xl">
-                โทรหรือทัก LINE ได้ตลอด — จะคุยเรื่องวันว่างหรือเส้นทางก็ได้
+                {t("cardTitle")}
               </h3>
 
               <div className="mt-8 space-y-3">
@@ -122,14 +123,12 @@ export function ContactSection() {
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="block text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-                      โทรศัพท์
+                      {t("phone")}
                     </span>
                     <span className="text-lg font-bold tabular-nums text-foreground">
                       {PHONE_DISPLAY}
                     </span>
-                    <span className="mt-0.5 block text-xs text-muted-foreground">
-                      แตะเพื่อโทรออกทันทีบนมือถือ
-                    </span>
+                    <span className="mt-0.5 block text-xs text-muted-foreground">{t("phoneHint")}</span>
                   </span>
                 </ContactAction>
 
@@ -139,14 +138,12 @@ export function ContactSection() {
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="block text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-                      Line ID
+                      {t("line")}
                     </span>
                     <span className="text-lg font-bold tracking-tight text-foreground">
                       {LINE_ID_DISPLAY}
                     </span>
-                    <span className="mt-0.5 block text-xs text-muted-foreground">
-                      เปิดแอป LINE เพื่อแชทกับเรา
-                    </span>
+                    <span className="mt-0.5 block text-xs text-muted-foreground">{t("lineHint")}</span>
                   </span>
                 </ContactAction>
               </div>
@@ -158,19 +155,19 @@ export function ContactSection() {
                 className="mt-8 flex w-full items-center justify-center gap-2 rounded-2xl bg-primary px-5 py-3.5 text-sm font-bold text-primary-foreground shadow-md shadow-primary/25 transition-transform hover:scale-[1.01] hover:bg-primary/95"
               >
                 <Navigation className="size-4 shrink-0" aria-hidden />
-                นำทางใน Google Maps
+                {t("directions")}
                 <ExternalLink className="size-3.5 opacity-80" aria-hidden />
               </a>
 
               <p className="mt-5 text-center text-xs leading-relaxed text-muted-foreground">
-                ลิงก์นำทางเดียวกับ{" "}
+                {t("footerPrefix")}{" "}
                 <a
                   href={MAPS_DIRECTIONS_URL}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="font-medium text-primary underline-offset-2 hover:underline"
                 >
-                  แชร์ที่ตั้งของที่พัก
+                  {t("footerLink")}
                 </a>
               </p>
             </div>

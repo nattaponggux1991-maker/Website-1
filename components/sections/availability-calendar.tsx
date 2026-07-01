@@ -11,12 +11,10 @@ import {
   isBefore,
   isSameMonth,
   isToday,
-  parseISO,
   startOfMonth,
   startOfWeek,
   subMonths,
 } from "date-fns"
-import { th } from "date-fns/locale"
 import {
   AlertCircle,
   Calendar,
@@ -24,8 +22,11 @@ import {
   ChevronRight,
   RefreshCw,
 } from "lucide-react"
+import { useLocale, useTranslations } from "next-intl"
 
 import { cn } from "@/lib/utils"
+import { getDateFnsLocale, formatYearDisplay } from "@/lib/i18n/date-locale"
+import type { Locale } from "@/i18n/routing"
 
 type ApiPayload = {
   configured: boolean
@@ -39,7 +40,6 @@ type ApiPayload = {
 }
 
 const WEEK_START = 0
-const WEEK_LABELS_SHORT = ["อา.", "จ.", "อ.", "พ.", "พฤ.", "ศ.", "ส."]
 const AUTO_REFRESH_MS = 3 * 60 * 1000
 
 export type AvailabilityCalendarProps = {
@@ -47,8 +47,12 @@ export type AvailabilityCalendarProps = {
 }
 
 export function AvailabilityCalendar({ variant = "contact" }: AvailabilityCalendarProps) {
-  const light = variant === "light"
+  const t = useTranslations("calendar")
+  const locale = useLocale() as Locale
+  const dateLocale = getDateFnsLocale(locale)
+  const weekdays = t.raw("weekdays") as string[]
 
+  const light = variant === "light"
   const [data, setData] = useState<ApiPayload | null>(null)
   const [loading, setLoading] = useState(true)
   const [tick, setTick] = useState(0)
@@ -66,11 +70,7 @@ export function AvailabilityCalendar({ variant = "contact" }: AvailabilityCalend
       const json = (await res.json()) as ApiPayload
       setData(json)
     } catch {
-      setData({
-        configured: true,
-        bookedDays: [],
-        error: "network",
-      })
+      setData({ configured: true, bookedDays: [], error: "network" })
     } finally {
       setLoading(false)
     }
@@ -91,10 +91,8 @@ export function AvailabilityCalendar({ variant = "contact" }: AvailabilityCalend
   }, [])
 
   const bookedSet = useMemo(() => new Set(data?.bookedDays ?? []), [data?.bookedDays])
-
   const currentMonthStart = startOfMonth(new Date())
   const canGoToPrevMonth = isAfter(viewMonth, currentMonthStart)
-
   const monthStart = startOfMonth(viewMonth)
   const monthEnd = endOfMonth(viewMonth)
   const gridStart = startOfWeek(monthStart, { weekStartsOn: WEEK_START })
@@ -105,18 +103,9 @@ export function AvailabilityCalendar({ variant = "contact" }: AvailabilityCalend
     [gridStart, gridEnd]
   )
 
-  const monthTitle = format(viewMonth, "LLLL", { locale: th })
+  const monthTitle = format(viewMonth, "LLLL", { locale: dateLocale })
   const gregYear = format(viewMonth, "yyyy")
-  const beYear = Number(gregYear) + 543
-
-  const goPrevMonth = () => {
-    setViewMonth((m) => {
-      const floor = startOfMonth(new Date())
-      const prev = subMonths(m, 1)
-      return isBefore(prev, floor) ? m : prev
-    })
-  }
-  const goNextMonth = () => setViewMonth((m) => addMonths(m, 1))
+  const yearDisplay = formatYearDisplay(locale, gregYear)
 
   return (
     <div
@@ -154,7 +143,7 @@ export function AvailabilityCalendar({ variant = "contact" }: AvailabilityCalend
             </div>
             <div className="min-w-0 space-y-1.5">
               <p className="text-sm font-semibold uppercase tracking-[0.12em] text-primary md:text-[0.9375rem] md:tracking-[0.1em]">
-                ปฏิทินวันว่างแบบเรียลไทม์
+                {t("label")}
               </p>
               <h3
                 className={cn(
@@ -162,15 +151,10 @@ export function AvailabilityCalendar({ variant = "contact" }: AvailabilityCalend
                   light ? "text-foreground" : "text-card"
                 )}
               >
-                เช็กวันที่ว่าง วางแพลนทริปได้เลย
+                {t("title")}
               </h3>
               {data?.propertyName && (
-                <p
-                  className={cn(
-                    "text-sm",
-                    light ? "text-muted-foreground" : "text-card/60"
-                  )}
-                >
+                <p className={cn("text-sm", light ? "text-muted-foreground" : "text-card/60")}>
                   {data.propertyName}
                 </p>
               )}
@@ -189,11 +173,8 @@ export function AvailabilityCalendar({ variant = "contact" }: AvailabilityCalend
                   : "border border-card/25 bg-card/10 text-card hover:border-primary/40 hover:bg-card/20"
               )}
             >
-              <RefreshCw
-                className={cn("h-4 w-4", loading && "animate-spin")}
-                aria-hidden
-              />
-              อัปเดตล่าสุด
+              <RefreshCw className={cn("h-4 w-4", loading && "animate-spin")} aria-hidden />
+              {t("refresh")}
             </button>
           </div>
         </div>
@@ -201,13 +182,8 @@ export function AvailabilityCalendar({ variant = "contact" }: AvailabilityCalend
         {loading && !data ? (
           <div className="space-y-3 py-10 text-center">
             <div className="mx-auto h-10 w-10 animate-spin rounded-full border-2 border-primary border-t-transparent" />
-            <p
-              className={cn(
-                "text-sm",
-                light ? "text-muted-foreground" : "text-card/55"
-              )}
-            >
-              กำลังโหลดปฏิทินจาก De Ville Groups…
+            <p className={cn("text-sm", light ? "text-muted-foreground" : "text-card/55")}>
+              {t("loading")}
             </p>
           </div>
         ) : data?.configured === false ? (
@@ -218,21 +194,11 @@ export function AvailabilityCalendar({ variant = "contact" }: AvailabilityCalend
             )}
           >
             <AlertCircle className="mb-4 h-10 w-10 text-primary" aria-hidden />
-            <p
-              className={cn(
-                "mb-2 max-w-lg text-base font-medium",
-                light ? "text-foreground" : "text-card"
-              )}
-            >
-              ยังไม่ได้เชื่อมต่อปฏิทิน De Ville Groups
+            <p className={cn("mb-2 max-w-lg text-base font-medium", light ? "text-foreground" : "text-card")}>
+              {t("notConfigured")}
             </p>
-            <p
-              className={cn(
-                "max-w-xl text-sm leading-relaxed",
-                light ? "text-muted-foreground" : "text-card/60"
-              )}
-            >
-              ตั้งค่า DEVILLEGROUPS_PROPERTY_ID ในระบบเพื่อแสดงความว่างจากตารางจองจริง
+            <p className={cn("max-w-xl text-sm leading-relaxed", light ? "text-muted-foreground" : "text-card/60")}>
+              {t("notConfiguredHint")}
             </p>
           </div>
         ) : data?.error ? (
@@ -242,32 +208,15 @@ export function AvailabilityCalendar({ variant = "contact" }: AvailabilityCalend
               light ? "border-destructive/25 bg-red-50/80" : "border-card/25 bg-black/35"
             )}
           >
-            <AlertCircle
-              className={cn(
-                "mb-3 h-9 w-9 text-accent",
-                light && "text-destructive"
-              )}
-              aria-hidden
-            />
-            <p
-              className={cn(
-                "text-sm font-medium",
-                light ? "text-foreground" : "text-card"
-              )}
-            >
-              ดึงข้อมูลปฏิทินจาก De Ville Groups ไม่สำเร็จ
+            <AlertCircle className={cn("mb-3 h-9 w-9 text-accent", light && "text-destructive")} aria-hidden />
+            <p className={cn("text-sm font-medium", light ? "text-foreground" : "text-card")}>
+              {t("error")}
             </p>
-            <p
-              className={cn(
-                "mt-2 text-xs",
-                light ? "text-muted-foreground" : "text-card/55"
-              )}
-            >
-              กด{" "}
+            <p className={cn("mt-2 text-xs", light ? "text-muted-foreground" : "text-card/55")}>
+              {t("errorRetry")}{" "}
               <strong className={cn(light ? "text-foreground" : "font-medium text-card/65")}>
-                อัปเดตล่าสุด
-              </strong>{" "}
-              อีกครั้ง
+                {t("errorRetryBold")}
+              </strong>
             </p>
           </div>
         ) : (
@@ -275,59 +224,43 @@ export function AvailabilityCalendar({ variant = "contact" }: AvailabilityCalend
             <div className="flex items-center justify-between gap-3">
               <button
                 type="button"
-                onClick={goPrevMonth}
+                onClick={() => {
+                  setViewMonth((m) => {
+                    const floor = startOfMonth(new Date())
+                    const prev = subMonths(m, 1)
+                    return isBefore(prev, floor) ? m : prev
+                  })
+                }}
                 disabled={!canGoToPrevMonth}
-                aria-label={
-                  canGoToPrevMonth
-                    ? "เดือนก่อนหน้า"
-                    : "ไม่เลื่อนดูย้อนหลังจากเดือนปัจจุบัน"
-                }
+                aria-label={canGoToPrevMonth ? t("prevMonth") : t("prevMonthDisabled")}
                 className={cn(
                   "inline-flex size-11 items-center justify-center rounded-xl border transition-colors",
-                  light &&
-                    canGoToPrevMonth &&
-                    "border-border bg-white text-foreground hover:border-primary/50 hover:bg-primary/12 active:scale-[0.98]",
-                  light &&
-                    !canGoToPrevMonth &&
-                    "cursor-not-allowed border-border bg-muted/50 text-muted-foreground opacity-[0.35]",
-                  !light &&
-                    canGoToPrevMonth &&
-                    "border-card/25 bg-card/10 text-card hover:border-primary/40 hover:bg-card/25 active:scale-[0.98]",
-                  !light &&
-                    !canGoToPrevMonth &&
-                    "cursor-not-allowed border-card/25 bg-card/10 text-card opacity-[0.35]"
+                  light && canGoToPrevMonth && "border-border bg-white text-foreground hover:border-primary/50 hover:bg-primary/12 active:scale-[0.98]",
+                  light && !canGoToPrevMonth && "cursor-not-allowed border-border bg-muted/50 text-muted-foreground opacity-[0.35]",
+                  !light && canGoToPrevMonth && "border-card/25 bg-card/10 text-card hover:border-primary/40 hover:bg-card/25 active:scale-[0.98]",
+                  !light && !canGoToPrevMonth && "cursor-not-allowed border-card/25 bg-card/10 text-card opacity-[0.35]"
                 )}
               >
                 <ChevronLeft className="h-6 w-6" strokeWidth={2} />
               </button>
               <div className="text-center leading-tight">
-                <p
-                  className={cn(
-                    "text-lg font-semibold md:text-xl",
-                    light ? "text-foreground" : "text-card"
-                  )}
-                >
+                <p className={cn("text-lg font-semibold md:text-xl", light ? "text-foreground" : "text-card")}>
                   {monthTitle}
                 </p>
-                <p
-                  className={cn(
-                    "text-sm",
-                    light ? "text-muted-foreground" : "text-card/55"
-                  )}
-                >
-                  พ.ศ. {beYear} · {gregYear}
+                <p className={cn("text-sm", light ? "text-muted-foreground" : "text-card/55")}>
+                  {yearDisplay}
                 </p>
               </div>
               <button
                 type="button"
-                onClick={goNextMonth}
+                onClick={() => setViewMonth((m) => addMonths(m, 1))}
                 className={cn(
                   "inline-flex size-11 items-center justify-center rounded-xl border transition-colors",
                   light
                     ? "border-border bg-white text-foreground hover:border-primary/50 hover:bg-primary/12"
                     : "border-card/25 bg-card/10 text-card hover:border-primary/40 hover:bg-card/25"
                 )}
-                aria-label="เดือนถัดไป"
+                aria-label={t("nextMonth")}
               >
                 <ChevronRight className="h-6 w-6" strokeWidth={2} />
               </button>
@@ -335,14 +268,14 @@ export function AvailabilityCalendar({ variant = "contact" }: AvailabilityCalend
 
             <div
               role="grid"
-              aria-label={`ปฏิทิน ${monthTitle} พ.ศ. ${beYear}`}
+              aria-label={t("gridAria", { month: monthTitle, year: yearDisplay })}
               className={cn(
                 "overflow-hidden rounded-2xl border px-2 py-3 sm:p-4",
                 light ? "border-primary/20 bg-amber-50/92" : "border-card/20 bg-black/25"
               )}
             >
               <div className="grid grid-cols-7 gap-px sm:gap-1">
-                {WEEK_LABELS_SHORT.map((w) => (
+                {weekdays.map((w) => (
                   <div
                     key={w}
                     className={cn(
@@ -358,23 +291,19 @@ export function AvailabilityCalendar({ variant = "contact" }: AvailabilityCalend
                   const dayIso = format(day, "yyyy-MM-dd")
                   const booked = inMonth && bookedSet.has(dayIso)
                   const dayNum = format(day, "d")
-                  const longLabel = format(day, "EEEE d LLLL yyyy", { locale: th })
+                  const longLabel = format(day, "EEEE d LLLL yyyy", { locale: dateLocale })
 
                   return (
                     <div
                       key={day.toISOString()}
                       role="gridcell"
                       tabIndex={-1}
-                      aria-label={`${longLabel} — ${booked ? "มีการจองแล้ว" : "ว่างในปฏิทิน"}`}
+                      aria-label={`${longLabel} — ${booked ? t("booked") : t("available")}`}
                       className={cn(
                         "flex min-h-10 items-center justify-center rounded-lg px-0.5 py-1 text-sm font-semibold tabular-nums sm:min-h-12 sm:text-base",
                         !inMonth && "opacity-40",
-                        inMonth &&
-                          booked &&
-                          "bg-amber-300 text-neutral-900 shadow-inner shadow-amber-900/10 ring-1 ring-amber-500/60",
-                        inMonth &&
-                          !booked &&
-                          "bg-white text-neutral-900 ring-1 ring-black/10 hover:bg-neutral-50 hover:ring-black/15",
+                        inMonth && booked && "bg-amber-300 text-neutral-900 shadow-inner shadow-amber-900/10 ring-1 ring-amber-500/60",
+                        inMonth && !booked && "bg-white text-neutral-900 ring-1 ring-black/10 hover:bg-neutral-50 hover:ring-black/15",
                         inMonth && isToday(day) && "ring-2 ring-primary ring-offset-2 ring-offset-white"
                       )}
                     >
@@ -392,18 +321,12 @@ export function AvailabilityCalendar({ variant = "contact" }: AvailabilityCalend
               )}
             >
               <span className="inline-flex items-center gap-2">
-                <span
-                  className="inline-block size-3.5 rounded-md bg-white ring-1 ring-black/15"
-                  aria-hidden
-                />
-                ว่าง · เลือกวันเข้าพักได้
+                <span className="inline-block size-3.5 rounded-md bg-white ring-1 ring-black/15" aria-hidden />
+                {t("legendAvailable")}
               </span>
               <span className="inline-flex items-center gap-2">
-                <span
-                  className="inline-block size-3.5 rounded-md bg-amber-300 ring-1 ring-amber-500/60"
-                  aria-hidden
-                />
-                มีการจองแล้วในระบบ
+                <span className="inline-block size-3.5 rounded-md bg-amber-300 ring-1 ring-amber-500/60" aria-hidden />
+                {t("legendBooked")}
               </span>
             </div>
           </div>

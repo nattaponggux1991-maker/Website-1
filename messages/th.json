@@ -1,0 +1,263 @@
+{
+  "metadata": {
+    "title": "BK Luxury Pool Villa Pattaya | สระน้ำแร่ส่วนตัว 5 ห้องนอน",
+    "description": "พูลวิลล่า 5 ห้องนอน พัทยา สระว่ายน้ำระบบน้ำแร่ส่วนตัว รองรับถึง 16 ท่าน",
+    "keywords": [
+      "พูลวิลล่า",
+      "พูลวิลล่าพัทยา",
+      "สระน้ำแร่",
+      "ที่พักพัทยา",
+      "บ้านพักส่วนตัว",
+      "5 ห้องนอน",
+      "สระว่ายน้ำส่วนตัว"
+    ]
+  },
+  "nav": {
+    "home": "หน้าแรก",
+    "rooms": "ห้องพัก",
+    "facilities": "สิ่งอำนวยความสะดวก",
+    "gallery": "แกลเลอรี่",
+    "booking": "จองที่พัก",
+    "contact": "ติดต่อเรา",
+    "bookNow": "จองเลย",
+    "logoAria": "BK Luxury Pool Villa Pattaya — ไปหน้าแรก",
+    "toggleMenu": "เปิดหรือปิดเมนู"
+  },
+  "hero": {
+    "badge": "สระน้ำแร่ส่วนตัว · BK Luxury Pool Villa Pattaya",
+    "title": "พูลวิลล่า 5 ห้องนอนพร้อม",
+    "titleHighlight": "สระว่ายน้ำระบบน้ำแร่",
+    "subtitle": "ว่ายน้ำฟินในสระน้ำแร่เหมือนมีมุมพักผ่อนส่วนตัวระดับรีสอร์ท — พักเป็นกลุ่มครอบครัวหรือเพื่อนฝูง พื้นที่กว้าง ความเป็นส่วนตัวเต็มที่",
+    "ctaRooms": "ดูห้องพัก",
+    "ctaBook": "เช็ควันว่างและจอง",
+    "scrollDown": "เลื่อนลง",
+    "stats": {
+      "bedrooms": "ห้องนอน",
+      "ensuite": "ห้องน้ำในตัว",
+      "maxGuests": "รองรับสูงสุด",
+      "beds": "เตียง"
+    }
+  },
+  "rooms": {
+    "badge": "ห้องพักและพื้นที่ภายใน",
+    "title": "ข้อมูลห้องและพื้นที่ภายใน",
+    "description": "ข้อมูลห้องนอน ห้องครัว และห้องนั่งเล่น — คลิกที่รูปเพื่อเปิดดูแบบขยายและสไลด์ หรือเลื่อนดูจากแถบรูปย่อ",
+    "masterBadge": "Master",
+    "videoTour": {
+      "ariaLabel": "วิดีโอทัวร์พื้นที่ภายใน",
+      "title": "BK Luxury Pool Villa · ทัวร์ภายในบ้าน",
+      "loading": "กำลังโหลด…",
+      "placeholder": "เลื่อนมาที่บล็อกนี้ วิดีโอเล่นอัตโนมัติ — แตะปุ่ม \"เปิดเสียง\" ใต้คลิปหรือไอคอนลำโพงในตัวเล่น",
+      "iframeTitle": "ทัวร์พื้นที่ภายใน BK Luxury Pool Villa (YouTube)",
+      "unmute": "เปิดเสียง"
+    },
+    "lightbox": {
+      "ariaLabel": "สไลด์ดูภาพขยาย",
+      "prev": "ภาพก่อนหน้า",
+      "next": "ภาพถัดไป",
+      "goToPhoto": "ไปที่รูป {photo}",
+      "expandRoom": "ขยายดูรูป{room}",
+      "photoAlt": "{room} — รูป {photo}"
+    },
+    "items": {
+      "bedroom1": {
+        "name": "ห้องนอน 1",
+        "floor": "ชั้น 1",
+        "beds": "เตียง 6 ฟุต 1 เตียง",
+        "features": ["ห้องน้ำในตัว"]
+      },
+      "bedroom2": {
+        "name": "ห้องนอน 2",
+        "floor": "ชั้น 2",
+        "beds": "เตียง 6 ฟุต 1 เตียง",
+        "features": ["ห้องน้ำในตัว", "วิวสวน"]
+      },
+      "master": {
+        "name": "มาสเตอร์เบดรูม",
+        "floor": "ชั้น 2",
+        "beds": "เตียง 6 ฟุต 1 เตียง",
+        "features": ["ห้องน้ำในตัว", "อ่างอาบน้ำ"]
+      },
+      "family": {
+        "name": "แฟมมิลี่รูม",
+        "floor": "ชั้น 2",
+        "beds": "เตียง 5 ฟุต 4 เตียง",
+        "features": ["ห้องน้ำในตัว"]
+      },
+      "bedroom5": {
+        "name": "ห้องนอน 5",
+        "floor": "ชั้น 3",
+        "beds": "เตียง 6 ฟุต 1 เตียง",
+        "features": ["ห้องน้ำเคาน์เตอร์ในตัว", "ไม่มีฝักบัว", "อ่างอาบน้ำ"]
+      },
+      "mineralPool": {
+        "name": "สระว่ายน้ำระบบน้ำแร่",
+        "floor": "ชั้น 1",
+        "summary": "สระว่ายน้ำระบบน้ำแร่",
+        "features": ["ความลึกสระว่ายน้ำ 1.3 ม."]
+      },
+      "kitchen": {
+        "name": "ห้องครัว",
+        "floor": "ชั้น 1",
+        "summary": "อุปกรณ์เครื่องครัวครบครัน",
+        "features": ["ภาชนะและอุปกรณ์พร้อมใช้งาน"]
+      },
+      "living": {
+        "name": "ห้องนั่งเล่น",
+        "floor": "ชั้น 1",
+        "summary": "โต๊ะพูล · เครื่องเสียงคาราโอเกะ",
+        "features": ["โต๊ะพูล", "เครื่องเสียงคาราโอเกะ"]
+      }
+    }
+  },
+  "facilities": {
+    "badge": "สิ่งอำนวยความสะดวก",
+    "title": "สิ่งอำนวยความสะดวก",
+    "description": "ครบครันทุกความต้องการ",
+    "items": {
+      "pool": {
+        "name": "สระว่ายน้ำส่วนตัว",
+        "description": "สระว่ายน้ำพร้อมระบบน้ำแร่"
+      },
+      "jacuzzi": {
+        "name": "จากุซซี่",
+        "description": "ระบบนวดในสระว่ายน้ำ"
+      },
+      "wifi": {
+        "name": "WiFi ฟรี",
+        "description": "อินเทอร์เน็ตความเร็วสูง"
+      },
+      "parking": {
+        "name": "ที่จอดรถฟรี",
+        "description": "ที่จอดรถกว้างขวาง"
+      },
+      "kitchen": {
+        "name": "ห้องครัวครบครัน",
+        "description": "อุปกรณ์ทำอาหารครบ"
+      },
+      "tv": {
+        "name": "สมาร์ททีวี",
+        "description": "ทีวีจอใหญ่พร้อม Netflix"
+      },
+      "ac": {
+        "name": "เครื่องปรับอากาศ",
+        "description": "แอร์ทุกห้องนอน"
+      },
+      "hairDryer": {
+        "name": "ไดร์เป่าผมและที่หนีบผม",
+        "description": "จัดผมครบ พร้อมใช้ก่อนออกจากห้อง"
+      },
+      "washer": {
+        "name": "เครื่องซักผ้า",
+        "description": "เครื่องซักและอบผ้า"
+      },
+      "security": {
+        "name": "รักษาความปลอดภัย",
+        "description": "กล้องวงจรปิดและรปภ."
+      },
+      "garden": {
+        "name": "สวน",
+        "description": "สวนร่มรื่นรอบบ้าน"
+      },
+      "outdoor": {
+        "name": "พื้นที่กลางแจ้ง",
+        "description": "พื้นที่พักผ่อนกลางแจ้ง"
+      }
+    }
+  },
+  "gallery": {
+    "badge": "แกลเลอรี่",
+    "title": "ภาพบรรยากาศ",
+    "description": "ถ่ายรูปได้ทุกมุมของบ้าน",
+    "lightbox": {
+      "ariaLabel": "แกลเลอรี่ขยาย",
+      "close": "ปิด",
+      "prev": "ภาพก่อนหน้า",
+      "next": "ภาพถัดไป",
+      "tileAria": "ดูภาพขยาย ลำดับที่ {index} · ปัดหรือกดเลื่อนดูภาพถัดไป"
+    }
+  },
+  "booking": {
+    "badge": "จองที่พัก",
+    "title": "พร้อมล็อกวันแล้ว?",
+    "titleSub": "เช็กปฏิทินและเลือกช่องทางที่จองได้ทันที",
+    "intro": "เราติดตั้งลิงก์พร้อมจองจาก Line OA, Facebook และ OTA เพื่อให้คุณเลือกจองวันที่ต้องการเข้าพักได้เลยแบบง่ายๆ",
+    "channelLabel": "เลือกช่องทางของคุณ",
+    "channelTitle": "เลือกจองผ่านช่องทางไหน เลื่อนลิสต์แล้วกดเข้าระบบทันที",
+    "disclaimer": "โปรฯ และเงื่อนไขระหว่าง Line · Facebook · OTA อาจไม่เหมือนกัน — เสนอความว่างจากปฏิทินเป็นคู่มือก่อนจำกัดวันที่ แล้วยืนยันรายละเอียดครั้งสุดท้ายในแพลตฟอร์มที่จองครับ",
+    "helpHint": "เจอปัญหาเลือกวันไม่ตรง? ทัก LINE เราส่งสกรีนช็อตวันที่ — เราช่วยเช็กให้",
+    "awaitingLink": "เปิดให้เมื่อมีลิงก์จากเจ้าของประกาศ",
+    "pendingLink": "รอลิงก์",
+    "channels": {
+      "line": {
+        "namePrimary": "Line Official Account",
+        "nameSecondary": "Line OA"
+      },
+      "facebook": {
+        "namePrimary": "Facebook",
+        "nameSecondary": "เพจ Facebook"
+      },
+      "airbnb": {
+        "namePrimary": "Airbnb",
+        "nameSecondary": "รายการ Airbnb"
+      },
+      "agoda": {
+        "namePrimary": "Agoda",
+        "nameSecondary": "Agoda.com"
+      },
+      "bookingCom": {
+        "namePrimary": "Booking.com",
+        "nameSecondary": "Booking.com"
+      },
+      "tripCom": {
+        "namePrimary": "Trip.com",
+        "nameSecondary": "Trip.com"
+      }
+    }
+  },
+  "calendar": {
+    "label": "ปฏิทินวันว่างแบบเรียลไทม์",
+    "title": "เช็กวันที่ว่าง วางแพลนทริปได้เลย",
+    "refresh": "อัปเดตล่าสุด",
+    "loading": "กำลังโหลดปฏิทินจาก De Ville Groups…",
+    "notConfigured": "ยังไม่ได้เชื่อมต่อปฏิทิน De Ville Groups",
+    "notConfiguredHint": "ตั้งค่า DEVILLEGROUPS_PROPERTY_ID ในระบบเพื่อแสดงความว่างจากตารางจองจริง",
+    "error": "ดึงข้อมูลปฏิทินจาก De Ville Groups ไม่สำเร็จ",
+    "errorRetry": "กด",
+    "errorRetryBold": "อัปเดตล่าสุด",
+    "prevMonth": "เดือนก่อนหน้า",
+    "prevMonthDisabled": "ไม่เลื่อนดูย้อนหลังจากเดือนปัจจุบัน",
+    "nextMonth": "เดือนถัดไป",
+    "weekdays": ["อา.", "จ.", "อ.", "พ.", "พฤ.", "ศ.", "ส."],
+    "booked": "มีการจองแล้ว",
+    "available": "ว่างในปฏิทิน",
+    "legendAvailable": "ว่าง · เลือกวันเข้าพักได้",
+    "legendBooked": "มีการจองแล้วในระบบ",
+    "gridAria": "ปฏิทิน {month} {year}"
+  },
+  "contact": {
+    "badge": "ที่ตั้งและติดต่อ",
+    "title": "มาเที่ยวพัทยา",
+    "titleSub": "ดูที่พักบนแผนที่และทักเราได้ทันที",
+    "intro": "ซูมและลากแผนที่ด้านล่างได้ตามปกติ บนมือถือกดโทรหรือเปิด LINE ได้จากการ์ดด้านข้าง — หรือกดนำทางเพื่อเปิด Google Maps ไปยังพิกัดที่พักโดยตรง",
+    "cardLabel": "ติดต่อทีมที่พัก",
+    "cardTitle": "โทรหรือทัก LINE ได้ตลอด — จะคุยเรื่องวันว่างหรือเส้นทางก็ได้",
+    "phone": "โทรศัพท์",
+    "phoneHint": "แตะเพื่อโทรออกทันทีบนมือถือ",
+    "line": "Line ID",
+    "lineHint": "เปิดแอป LINE เพื่อแชทกับเรา",
+    "directions": "นำทางใน Google Maps",
+    "footerPrefix": "ลิงก์นำทางเดียวกับ",
+    "footerLink": "แชร์ที่ตั้งของที่พัก",
+    "mapTitle": "แผนที่ BK Luxury Pool Villa — Google Maps"
+  },
+  "footer": {
+    "copyright": "© {year} BK Luxury Pool Villa Pattaya"
+  },
+  "localeSwitcher": {
+    "label": "ภาษา",
+    "th": "ไทย",
+    "en": "EN",
+    "zh": "中文"
+  }
+}

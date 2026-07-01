@@ -3,29 +3,22 @@
 import { useState, useEffect } from "react"
 import Image from "next/image"
 import { Menu, X, Home, Bed, Image as ImageIcon, MapPin, Phone, CalendarDays } from "lucide-react"
+import { useTranslations } from "next-intl"
+
+import { LocaleSwitcher } from "@/components/locale-switcher"
 import { cn } from "@/lib/utils"
 
-const navItems = [
-  { href: "#home", label: "หน้าแรก", labelEn: "Home", icon: Home },
-  { href: "#rooms", label: "ห้องพัก", labelEn: "Rooms", icon: Bed },
-  { href: "#facilities", label: "สิ่งอำนวยความสะดวก", labelEn: "Facilities", icon: MapPin },
-  { href: "#gallery", label: "แกลเลอรี่", labelEn: "Gallery", icon: ImageIcon },
-  {
-    href: "#booking",
-    label: "จองที่พัก",
-    labelEn: "Book",
-    icon: CalendarDays,
-  },
-  { href: "#contact", label: "ติดต่อเรา", labelEn: "Contact", icon: Phone },
+const navKeys = [
+  { href: "#home", key: "home" as const, icon: Home },
+  { href: "#rooms", key: "rooms" as const, icon: Bed },
+  { href: "#facilities", key: "facilities" as const, icon: MapPin },
+  { href: "#gallery", key: "gallery" as const, icon: ImageIcon },
+  { href: "#booking", key: "booking" as const, icon: CalendarDays },
+  { href: "#contact", key: "contact" as const, icon: Phone },
 ]
 
-/** DOM order = บนหน้าเรียงจากบนลงล่าง */
-const SECTION_IDS = navItems.map((item) => item.href.slice(1))
-
-/** ไม่มี nav ใน DOM (เช็ก SSR-safe) — ความโดยประมาณใต้ขอบบน */
+const SECTION_IDS = navKeys.map((item) => item.href.slice(1))
 const ACTIVE_FALLBACK_PROBE_Y = 118
-
-/** ระยะใต้ขอบล่างแถบนำทาง = เส้นอ้างอิงว่า “กำลังดูอยู่ใน section ไหน” */
 const NAV_PROBE_OFFSET_PX = 28
 
 function activeSectionFromViewport(): string {
@@ -37,11 +30,6 @@ function activeSectionFromViewport(): string {
     probeY = navEl.getBoundingClientRect().bottom + NAV_PROBE_OFFSET_PX
   }
 
-  /**
-   * หา section แรก (ตามลำดับหน้า) ที่เส้น probeY (แนวนอนใน viewport)
-   * อยู่ภายในความสูงบล็อก [top, bottom) — เลื่อนขึ้นจากล่างเข้าหากลางแกลเลอรี่
-   * แล้วยังไม่ “ข้าม” เป็น facilities เพียงเพราะหัว #gallery ยังอยู่ใต้เส้นด้านบน
-   */
   for (const id of SECTION_IDS) {
     const el = document.getElementById(id)
     if (!el) continue
@@ -51,7 +39,6 @@ function activeSectionFromViewport(): string {
     }
   }
 
-  /** ช่องว่างระหว่างบล็อก / sub-pixel — fallback ว่าเป็น section ล่างสุดที่หัวบล็อกผ่านเส้นแล้ว */
   let fallback = SECTION_IDS[0]
   for (const id of SECTION_IDS) {
     const el = document.getElementById(id)
@@ -64,6 +51,7 @@ function activeSectionFromViewport(): string {
 }
 
 export function Navbar() {
+  const t = useTranslations("nav")
   const [isScrolled, setIsScrolled] = useState(false)
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
   const [activeSection, setActiveSection] = useState("home")
@@ -77,13 +65,9 @@ export function Navbar() {
     const onScrollEnd = () => setActiveSection(activeSectionFromViewport())
 
     handleScroll()
-
     window.addEventListener("scroll", handleScroll, { passive: true })
     window.addEventListener("scrollend", onScrollEnd)
-
-    requestAnimationFrame(() =>
-      setActiveSection(activeSectionFromViewport())
-    )
+    requestAnimationFrame(() => setActiveSection(activeSectionFromViewport()))
 
     return () => {
       window.removeEventListener("scroll", handleScroll)
@@ -99,10 +83,7 @@ export function Navbar() {
     const element = document.querySelector(href)
     if (element) {
       element.scrollIntoView({ behavior: "smooth" })
-      window.setTimeout(
-        () => setActiveSection(activeSectionFromViewport()),
-        560
-      )
+      window.setTimeout(() => setActiveSection(activeSectionFromViewport()), 560)
     }
   }
 
@@ -118,8 +99,7 @@ export function Navbar() {
         )}
       >
         <div className="container mx-auto px-4">
-          <div className="flex items-center justify-between h-16 md:h-20">
-            {/* Logo */}
+          <div className="flex items-center justify-between h-16 md:h-20 gap-2">
             <a
               href="#home"
               onClick={(e) => {
@@ -127,7 +107,7 @@ export function Navbar() {
                 handleNavClick("#home")
               }}
               className="flex items-center group shrink-0"
-              aria-label="BK Luxury Pool Villa Pattaya — ไปหน้าแรก"
+              aria-label={t("logoAria")}
             >
               <span
                 className={cn(
@@ -147,9 +127,8 @@ export function Navbar() {
               </span>
             </a>
 
-            {/* Desktop Navigation */}
             <div className="hidden lg:flex items-center gap-1">
-              {navItems.map((item) => (
+              {navKeys.map((item) => (
                 <a
                   key={item.href}
                   href={item.href}
@@ -166,53 +145,46 @@ export function Navbar() {
                         : "text-card hover:bg-card/20"
                   )}
                 >
-                  {item.label}
+                  {t(item.key)}
                 </a>
               ))}
             </div>
 
-            {/* CTA Button */}
-            <div className="hidden md:block">
+            <div className="hidden md:flex items-center gap-3">
+              <LocaleSwitcher isScrolled={isScrolled} />
               <a
                 href="#booking"
                 onClick={(e) => {
                   e.preventDefault()
                   handleNavClick("#booking")
                 }}
-                className="animate-booking-lure relative rounded-full bg-primary px-6 py-2.5 text-sm font-semibold text-primary-foreground shadow-lg outline-none ring-offset-2 transition-colors hover:bg-accent hover:shadow-xl focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-background md:shadow-lg"
+                className="animate-booking-lure relative rounded-full bg-primary px-6 py-2.5 text-sm font-semibold text-primary-foreground shadow-lg outline-none ring-offset-2 transition-colors hover:bg-accent hover:shadow-xl focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-background"
               >
-                จองเลย
+                {t("bookNow")}
               </a>
             </div>
 
-            {/* Mobile Menu Button */}
-            <button
-              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              className={cn(
-                "lg:hidden p-2 rounded-xl transition-colors",
-                isScrolled
-                  ? "text-foreground hover:bg-muted"
-                  : "text-card hover:bg-card/20"
-              )}
-              aria-label="Toggle menu"
-            >
-              {isMobileMenuOpen ? (
-                <X className="w-6 h-6" />
-              ) : (
-                <Menu className="w-6 h-6" />
-              )}
-            </button>
+            <div className="flex items-center gap-2 md:hidden">
+              <LocaleSwitcher isScrolled={isScrolled} />
+              <button
+                onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+                className={cn(
+                  "p-2 rounded-xl transition-colors",
+                  isScrolled ? "text-foreground hover:bg-muted" : "text-card hover:bg-card/20"
+                )}
+                aria-label={t("toggleMenu")}
+              >
+                {isMobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+              </button>
+            </div>
           </div>
         </div>
       </nav>
 
-      {/* Mobile Menu */}
       <div
         className={cn(
           "fixed inset-0 z-40 lg:hidden transition-all duration-300",
-          isMobileMenuOpen
-            ? "opacity-100 pointer-events-auto"
-            : "opacity-0 pointer-events-none"
+          isMobileMenuOpen ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
         )}
       >
         <div
@@ -222,12 +194,10 @@ export function Navbar() {
         <div
           className={cn(
             "absolute top-16 right-4 left-4 bg-card rounded-2xl shadow-2xl p-4 transition-all duration-300",
-            isMobileMenuOpen
-              ? "translate-y-0 opacity-100"
-              : "-translate-y-4 opacity-0"
+            isMobileMenuOpen ? "translate-y-0 opacity-100" : "-translate-y-4 opacity-0"
           )}
         >
-          {navItems.map((item) => {
+          {navKeys.map((item) => {
             const Icon = item.icon
             return (
               <a
@@ -245,8 +215,7 @@ export function Navbar() {
                 )}
               >
                 <Icon className="w-5 h-5" />
-                <span className="font-medium">{item.label}</span>
-                <span className="text-sm opacity-60 ml-auto">{item.labelEn}</span>
+                <span className="font-medium">{t(item.key)}</span>
               </a>
             )
           })}
@@ -259,7 +228,7 @@ export function Navbar() {
               }}
               className="animate-booking-lure block w-full rounded-xl bg-primary px-6 py-3 text-center text-sm font-semibold text-primary-foreground outline-none ring-offset-2 transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-card"
             >
-              จองเลย · Book Now
+              {t("bookNow")}
             </a>
           </div>
         </div>

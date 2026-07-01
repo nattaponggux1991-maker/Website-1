@@ -1,0 +1,263 @@
+{
+  "metadata": {
+    "title": "BK Luxury Pool Villa Pattaya | Private Mineral Pool · 5 Bedrooms",
+    "description": "5-bedroom pool villa in Pattaya with a private mineral-water swimming pool. Sleeps up to 16 guests.",
+    "keywords": [
+      "pool villa",
+      "Pattaya pool villa",
+      "mineral pool",
+      "luxury villa",
+      "vacation rental",
+      "5 bedroom",
+      "private pool"
+    ]
+  },
+  "nav": {
+    "home": "Home",
+    "rooms": "Rooms",
+    "facilities": "Facilities",
+    "gallery": "Gallery",
+    "booking": "Booking",
+    "contact": "Contact",
+    "bookNow": "Book Now",
+    "logoAria": "BK Luxury Pool Villa Pattaya — go to home",
+    "toggleMenu": "Toggle menu"
+  },
+  "hero": {
+    "badge": "Private Mineral Pool · BK Luxury Pool Villa Pattaya",
+    "title": "5-Bedroom Pool Villa with",
+    "titleHighlight": "Mineral-Water Swimming Pool",
+    "subtitle": "Swim in a mineral pool that feels like your own private resort — perfect for families and groups, with generous space and complete privacy.",
+    "ctaRooms": "View Rooms",
+    "ctaBook": "Check Availability & Book",
+    "scrollDown": "Scroll down",
+    "stats": {
+      "bedrooms": "Bedrooms",
+      "ensuite": "En-suite",
+      "maxGuests": "Max Guests",
+      "beds": "Beds"
+    }
+  },
+  "rooms": {
+    "badge": "Rooms & Interior",
+    "title": "Rooms & Living Spaces",
+    "description": "Bedrooms, kitchen, and living areas — tap any photo to open the gallery, swipe through images, or browse the thumbnails.",
+    "masterBadge": "Master",
+    "videoTour": {
+      "ariaLabel": "Interior video tour",
+      "title": "BK Luxury Pool Villa · Home Tour",
+      "loading": "Loading…",
+      "placeholder": "Scroll to this section and the video plays automatically — tap \"Unmute\" below the player or use the speaker icon in the player.",
+      "iframeTitle": "BK Luxury Pool Villa interior tour (YouTube)",
+      "unmute": "Unmute"
+    },
+    "lightbox": {
+      "ariaLabel": "Expanded photo slideshow",
+      "prev": "Previous photo",
+      "next": "Next photo",
+      "goToPhoto": "Go to photo {photo}",
+      "expandRoom": "Expand photos for {room}",
+      "photoAlt": "{room} — photo {photo}"
+    },
+    "items": {
+      "bedroom1": {
+        "name": "Bedroom 1",
+        "floor": "1st Floor",
+        "beds": "1 king bed (6 ft)",
+        "features": ["En-suite bathroom"]
+      },
+      "bedroom2": {
+        "name": "Bedroom 2",
+        "floor": "2nd Floor",
+        "beds": "1 king bed (6 ft)",
+        "features": ["En-suite bathroom", "Garden view"]
+      },
+      "master": {
+        "name": "Master Bedroom",
+        "floor": "2nd Floor",
+        "beds": "1 king bed (6 ft)",
+        "features": ["En-suite bathroom", "Bathtub"]
+      },
+      "family": {
+        "name": "Family Room",
+        "floor": "2nd Floor",
+        "beds": "4 beds (5 ft each)",
+        "features": ["En-suite bathroom"]
+      },
+      "bedroom5": {
+        "name": "Bedroom 5",
+        "floor": "3rd Floor",
+        "beds": "1 king bed (6 ft)",
+        "features": ["En-suite powder room", "No shower", "Bathtub"]
+      },
+      "mineralPool": {
+        "name": "Mineral-Water Pool",
+        "floor": "1st Floor",
+        "summary": "Mineral-water swimming pool",
+        "features": ["Pool depth 1.3 m"]
+      },
+      "kitchen": {
+        "name": "Kitchen",
+        "floor": "1st Floor",
+        "summary": "Fully equipped kitchen",
+        "features": ["Cookware and utensils ready to use"]
+      },
+      "living": {
+        "name": "Living Room",
+        "floor": "1st Floor",
+        "summary": "Pool table · karaoke system",
+        "features": ["Pool table", "Karaoke system"]
+      }
+    }
+  },
+  "facilities": {
+    "badge": "Facilities",
+    "title": "Facilities & Amenities",
+    "description": "Everything you need for a perfect stay",
+    "items": {
+      "pool": {
+        "name": "Private Pool",
+        "description": "Swimming pool with mineral-water system"
+      },
+      "jacuzzi": {
+        "name": "Jacuzzi",
+        "description": "In-pool massage jets"
+      },
+      "wifi": {
+        "name": "Free WiFi",
+        "description": "High-speed internet"
+      },
+      "parking": {
+        "name": "Free Parking",
+        "description": "Spacious on-site parking"
+      },
+      "kitchen": {
+        "name": "Full Kitchen",
+        "description": "Complete cooking equipment"
+      },
+      "tv": {
+        "name": "Smart TV",
+        "description": "Large-screen TV with Netflix"
+      },
+      "ac": {
+        "name": "Air Conditioning",
+        "description": "Air conditioning in every bedroom"
+      },
+      "hairDryer": {
+        "name": "Hair Dryer & Flat Iron",
+        "description": "Styling essentials ready before you head out"
+      },
+      "washer": {
+        "name": "Washer & Dryer",
+        "description": "Washing machine and dryer"
+      },
+      "security": {
+        "name": "24/7 Security",
+        "description": "CCTV and on-site security"
+      },
+      "garden": {
+        "name": "Garden",
+        "description": "Shaded garden surrounding the villa"
+      },
+      "outdoor": {
+        "name": "Outdoor Space",
+        "description": "Outdoor relaxation areas"
+      }
+    }
+  },
+  "gallery": {
+    "badge": "Gallery",
+    "title": "Photo Gallery",
+    "description": "Explore every corner of this luxury villa",
+    "lightbox": {
+      "ariaLabel": "Expanded gallery",
+      "close": "Close",
+      "prev": "Previous photo",
+      "next": "Next photo",
+      "tileAria": "View enlarged photo {index} · swipe or use arrows to browse"
+    }
+  },
+  "booking": {
+    "badge": "Book Your Stay",
+    "title": "Ready to lock in your dates?",
+    "titleSub": "Check the calendar and choose your booking channel",
+    "intro": "We connect you to Line OA, Facebook, and leading OTAs so you can book your preferred dates in just a few taps.",
+    "channelLabel": "Choose your channel",
+    "channelTitle": "Pick where to book — scroll the list and tap to continue",
+    "disclaimer": "Promotions and terms may differ across Line, Facebook, and OTAs — use the calendar as a guide, then confirm final details on the platform you book through.",
+    "helpHint": "Dates not matching? Message us on LINE with a screenshot — we are happy to help verify availability.",
+    "awaitingLink": "Available when the listing link is added",
+    "pendingLink": "Link pending",
+    "channels": {
+      "line": {
+        "namePrimary": "Line Official Account",
+        "nameSecondary": "Line OA"
+      },
+      "facebook": {
+        "namePrimary": "Facebook",
+        "nameSecondary": "Facebook Page"
+      },
+      "airbnb": {
+        "namePrimary": "Airbnb",
+        "nameSecondary": "Airbnb Listing"
+      },
+      "agoda": {
+        "namePrimary": "Agoda",
+        "nameSecondary": "Agoda.com"
+      },
+      "bookingCom": {
+        "namePrimary": "Booking.com",
+        "nameSecondary": "Booking.com"
+      },
+      "tripCom": {
+        "namePrimary": "Trip.com",
+        "nameSecondary": "Trip.com"
+      }
+    }
+  },
+  "calendar": {
+    "label": "Real-time availability",
+    "title": "Check open dates and plan your trip",
+    "refresh": "Refresh",
+    "loading": "Loading calendar from De Ville Groups…",
+    "notConfigured": "De Ville Groups calendar not connected",
+    "notConfiguredHint": "Set DEVILLEGROUPS_PROPERTY_ID to display live availability from the booking system.",
+    "error": "Could not load the De Ville Groups calendar",
+    "errorRetry": "Tap",
+    "errorRetryBold": "Refresh",
+    "prevMonth": "Previous month",
+    "prevMonthDisabled": "Cannot browse before the current month",
+    "nextMonth": "Next month",
+    "weekdays": ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
+    "booked": "Booked",
+    "available": "Available",
+    "legendAvailable": "Available · select for your stay",
+    "legendBooked": "Booked in the system",
+    "gridAria": "Calendar {month} {year}"
+  },
+  "contact": {
+    "badge": "Location & Contact",
+    "title": "Visit Pattaya",
+    "titleSub": "Find us on the map and reach out anytime",
+    "intro": "Zoom and pan the map below as usual. On mobile, call or open LINE from the contact card — or tap Directions to open Google Maps to the villa.",
+    "cardLabel": "Contact the host team",
+    "cardTitle": "Call or message on LINE anytime — ask about availability or directions",
+    "phone": "Phone",
+    "phoneHint": "Tap to call on mobile",
+    "line": "Line ID",
+    "lineHint": "Open LINE to chat with us",
+    "directions": "Directions in Google Maps",
+    "footerPrefix": "Same link as",
+    "footerLink": "shared property location",
+    "mapTitle": "BK Luxury Pool Villa map — Google Maps"
+  },
+  "footer": {
+    "copyright": "© {year} BK Luxury Pool Villa Pattaya"
+  },
+  "localeSwitcher": {
+    "label": "Language",
+    "th": "ไทย",
+    "en": "EN",
+    "zh": "中文"
+  }
+}

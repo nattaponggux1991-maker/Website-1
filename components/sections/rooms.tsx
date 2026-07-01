@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react"
 import useEmblaCarousel from "embla-carousel-react"
+import { useTranslations } from "next-intl"
 import {
   Bed,
   Bath,
@@ -23,22 +24,7 @@ import {
   Volume2,
 } from "lucide-react"
 
-type RoomVariant = "bedroom" | "kitchen" | "living" | "rooftop" | "mineral-pool"
-
-type RoomListing = {
-  name: string
-  nameTh: string
-  floor: string
-  variant?: RoomVariant
-  beds?: string
-  bedsTh?: string
-  /** Kitchen / living main description (shown instead of beds) */
-  summaryEn?: string
-  summaryTh?: string
-  features: string[]
-  images: string[]
-  isMaster?: boolean
-}
+import { ROOM_MEDIA } from "@/lib/content/room-media"
 import { cn } from "@/lib/utils"
 import {
   Dialog,
@@ -48,212 +34,34 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog"
 
-const rooms: RoomListing[] = [
-  {
-    name: "Bedroom 1",
-    nameTh: "ห้องนอน 1",
-    floor: "1st Floor · ชั้น 1",
-    beds: "1 King Bed (6 ft.)",
-    bedsTh: "เตียง 6 ฟุต 1 เตียง",
-    features: ["En-suite Bathroom", "ห้องน้ำในตัว"],
-    images: [
-      "https://img2.pic.in.th/S__11059205_0.jpg",
-      "https://img1.pic.in.th/images/S__11059204_0.jpg",
-      "https://img2.pic.in.th/S__11059206_0.jpg",
-      "https://img2.pic.in.th/S__11059207_0.jpg",
-      "https://img1.pic.in.th/images/S__11059208_0.jpg",
-    ],
-    isMaster: false,
-  },
-  {
-    name: "Bedroom 2",
-    nameTh: "ห้องนอน 2",
-    floor: "2nd Floor · ชั้น 2",
-    beds: "1 King Bed (6 ft.)",
-    bedsTh: "เตียง 6 ฟุต 1 เตียง",
-    features: ["En-suite Bathroom", "ห้องน้ำในตัว", "Garden View"],
-    images: [
-      "https://img2.pic.in.th/S__11059212_0.jpg",
-      "https://img2.pic.in.th/S__11059211_0.jpg",
-      "https://img1.pic.in.th/images/S__11059213_0.jpg",
-      "https://img1.pic.in.th/images/S__11059214_0.jpg",
-    ],
-    isMaster: false,
-  },
-  {
-    name: "Master Bedroom",
-    nameTh: "มาสเตอร์เบดรูม",
-    floor: "2nd Floor · ชั้น 2",
-    beds: "1 King Bed (6 ft.)",
-    bedsTh: "เตียง 6 ฟุต 1 เตียง",
-    features: ["En-suite Bathroom", "Bathtub", "ห้องน้ำในตัว"],
-    images: [
-      "https://img1.pic.in.th/images/S__11059217_0.jpg",
-      "https://img2.pic.in.th/S__11059218_0.jpg",
-      "https://img2.pic.in.th/S__11059219_0.jpg",
-      "https://img2.pic.in.th/S__11059220_0.jpg",
-      "https://img1.pic.in.th/images/S__11059221_0.jpg",
-      "https://img2.pic.in.th/S__11059222_0.jpg",
-      "https://img1.pic.in.th/images/S__11059223_0.jpg",
-    ],
-    isMaster: true,
-  },
-  {
-    name: "Family Room",
-    nameTh: "แฟมมิลี่รูม",
-    floor: "2nd Floor · ชั้น 2",
-    beds: "4 Beds (5 ft. each)",
-    bedsTh: "เตียง 5 ฟุต 4 เตียง",
-    features: ["En-suite Bathroom", "ห้องน้ำในตัว"],
-    images: [
-      "https://img2.pic.in.th/S__11059226_0.jpg",
-      "https://img1.pic.in.th/images/S__11059227_0.jpg",
-      "https://img2.pic.in.th/S__11059228_0.jpg",
-      "https://img2.pic.in.th/S__11059229_0.jpg",
-      "https://img2.pic.in.th/S__11059230_0.jpg",
-      "https://img1.pic.in.th/images/S__11059231_0.jpg",
-      "https://img1.pic.in.th/images/S__11059232_0.jpg",
-    ],
-    isMaster: false,
-  },
-  {
-    name: "Bedroom 5",
-    nameTh: "ห้องนอน 5",
-    floor: "3rd Floor · ชั้น 3",
-    beds: "1 King Bed (6 ft.)",
-    bedsTh: "เตียง 6 ฟุต 1 เตียง",
-    features: ["En-suite powder room", "No shower", "Bathtub"],
-    images: [
-      "https://img2.pic.in.th/S__15802483.jpg",
-      "https://img1.pic.in.th/images/S__15802484.jpg",
-      "https://img1.pic.in.th/images/LINE_ALBUM_-BK1_260502_25.jpg",
-      
-    ],
-    isMaster: false,
-  },
-  {
-    name: "Mineral pool",
-    nameTh: "สระว่ายน้ำระบบน้ำแร่",
-    floor: "1st Floor · ชั้น 1",
-    variant: "mineral-pool",
-    summaryEn: "Mineral pool",
-    summaryTh: "สระว่ายน้ำระบบน้ำแร่",
-    features: ["Swimming pool depth 1.3 m"],
-    images: [
-      "https://img1.pic.in.th/images/LINE_ALBUM_final-pic_260502_11.jpg",
-      "https://img2.pic.in.th/LINE_ALBUM_final-pic_260502_15.jpg",
-      "https://img1.pic.in.th/images/LINE_ALBUM_final-pic_260502_17.jpg",
-      "https://img2.pic.in.th/LINE_ALBUM_final-pic_260502_18.jpg",
-      "https://img1.pic.in.th/images/LINE_ALBUM_final-pic_260502_35.jpg",
-      "https://img2.pic.in.th/LINE_ALBUM_new-bkluxury_260331_7.jpg",
-    ],
-    isMaster: false,
-  },
-  {
-    name: "Kitchen",
-    nameTh: "ห้องครัว",
-    floor: "1st Floor · ชั้น 1",
-    variant: "kitchen",
-    summaryEn: "Fully equipped kitchen",
-    summaryTh: "อุปกรณ์เครื่องครัวครบครัน",
-    features: ["ภาชนะและอุปกรณ์พร้อมใช้งาน"],
-    images: [
-      "https://img2.pic.in.th/LINE_ALBUM_final-pic_260502_44.jpg",
-      "https://img1.pic.in.th/images/LINE_ALBUM_set-up-_260503_50.jpg",
-      "https://img2.pic.in.th/LINE_ALBUM_set-up-_260503_53.jpg",
-      "https://img1.pic.in.th/images/LINE_ALBUM_set-up-_260503_56.jpg",
-      "https://img1.pic.in.th/images/LINE_ALBUM_set-up-_260503_59.jpg",
-      "https://img1.pic.in.th/images/LINE_ALBUM_set-up-_260503_60.jpg",
-      "https://img1.pic.in.th/images/LINE_ALBUM_set-up-_260503_70.jpg",
-      "https://img2.pic.in.th/LINE_ALBUM_set-up-_260503_74.jpg",
-      "https://img1.pic.in.th/images/LINE_ALBUM_set-up-_260503_75.jpg",
-      "https://img2.pic.in.th/LINE_ALBUM_set-up-_260503_76.jpg",
-      "https://img2.pic.in.th/LINE_ALBUM_set-up-_260503_77.jpg",
-      "https://img1.pic.in.th/images/LINE_ALBUM_set-up-_260503_78.jpg",
-      "https://img1.pic.in.th/images/LINE_ALBUM_set-up-_260503_79.jpg",
-      "https://img2.pic.in.th/LINE_ALBUM_set-up-_260503_81.jpg",
-
-    ],
-    isMaster: false,
-  },
-  {
-    name: "Living Room",
-    nameTh: "ห้องนั่งเล่น",
-    floor: "1st Floor · ชั้น 1",
-    variant: "living",
-    summaryEn: "Pool table & karaoke",
-    summaryTh: "โต๊ะพูล · เครื่องเสียงคาราโอเกะ",
-    features: ["โต๊ะพูล", "เครื่องเสียงคาราโอเกะ"],
-    images: [
-      "https://img1.pic.in.th/images/LINE_ALBUM_final-pic_260502_22.jpg",
-      "https://img2.pic.in.th/LINE_ALBUM_final-pic_260502_19.jpg",
-      "https://img1.pic.in.th/images/LINE_ALBUM_final-pic_260502_33.jpg",
-      "https://img1.pic.in.th/images/LINE_ALBUM_For-OTA_260406_13.jpg",
-      "https://img2.pic.in.th/LINE_ALBUM_For-OTA_260406_17.jpg",
-      "https://img2.pic.in.th/LINE_ALBUM_new-bkluxury_260331_54.jpg",
-      "https://img2.pic.in.th/LINE_ALBUM_new-bkluxury_260331_55.jpg",
-      "https://img1.pic.in.th/images/LINE_ALBUM_new-bkluxury_260331_56.jpg",
-    ],
-    isMaster: false,
-  },
-]
-
-/** [YouTube — Pool Villa tour](https://youtu.be/5PRN2WujoGw) */
 const ROOM_TOUR_YOUTUBE_ID = "5PRN2WujoGw"
 
-function getRoomFeatureIcon(feature: string, variant?: RoomVariant) {
-  if (
-    variant === "rooftop" &&
-    !feature.includes("Bathroom") &&
-    !feature.includes("ห้องน้ำ")
-  ) {
-    return null
-  }
+const FEATURE_ICON_MAP: Record<string, typeof Bath> = {
+  bath: Bath,
+  noShower: DropletOff,
+  bathtub: Sparkles,
+  poolDepth: WavesArrowDown,
+  garden: Trees,
+  rooftop: Landmark,
+  poolTable: CircleDot,
+  karaoke: MicVocal,
+  kitchenware: CookingPot,
+}
 
-  const lower = feature.toLowerCase()
+const ROOM_FEATURE_ICON_KEYS: Record<string, string[]> = {
+  bedroom1: ["bath"],
+  bedroom2: ["bath", "garden"],
+  master: ["bath", "bathtub"],
+  family: ["bath"],
+  bedroom5: ["bath", "noShower", "bathtub"],
+  mineralPool: ["poolDepth"],
+  kitchen: ["kitchenware"],
+  living: ["poolTable", "karaoke"],
+}
 
-  if (
-    feature.includes("Bathroom") ||
-    feature.includes("ห้องน้ำ") ||
-    lower.includes("powder room")
-  ) {
-    return <Bath className="w-3 h-3 shrink-0" />
-  }
-  if (lower.includes("no shower")) {
-    return <DropletOff className="w-3 h-3 shrink-0" />
-  }
-  if (feature.includes("Bathtub") || feature.includes("อ่าง")) {
-    return <Sparkles className="w-3 h-3 shrink-0" />
-  }
-  if (lower.includes("swimming pool depth") || lower.includes("pool depth")) {
-    return <WavesArrowDown className="w-3 h-3 shrink-0" />
-  }
-  if (feature.includes("Garden") || feature.includes("สวน")) {
-    return <Trees className="w-3 h-3 shrink-0 text-secondary-foreground/90" />
-  }
-  if (
-    feature.includes("Rooftop") ||
-    feature.includes("ดาดฟ้า") ||
-    feature.includes("rooftop")
-  ) {
-    return <Landmark className="w-3 h-3 shrink-0 opacity-90" />
-  }
-  if (feature.includes("โต๊ะพูล")) {
-    return <CircleDot className="w-3 h-3 shrink-0 opacity-90" aria-hidden />
-  }
-  if (feature.includes("คาราโอเกีย") || feature.includes("คาราโอเกะ")) {
-    return <MicVocal className="w-3 h-3 shrink-0" />
-  }
-  if (
-    feature.includes("ครัว") ||
-    feature.includes("เตา") ||
-    feature.includes("ภาชนะ") ||
-    feature.includes("ไฟฟ้า")
-  ) {
-    return <CookingPot className="w-3 h-3 shrink-0 opacity-90" />
-  }
-
-  return null
+function getRoomFeatureIcon(iconKey: string) {
+  const Icon = FEATURE_ICON_MAP[iconKey]
+  return Icon ? <Icon className="w-3 h-3 shrink-0" /> : null
 }
 
 function buildYouTubeEmbedSrc(opts: {
@@ -286,6 +94,7 @@ function buildYouTubeEmbedSrc(opts: {
 }
 
 function RoomTourYouTubeVideo() {
+  const t = useTranslations("rooms.videoTour")
   const wrapRef = useRef<HTMLDivElement>(null)
   const [active, setActive] = useState(false)
   const [iframeLoaded, setIframeLoaded] = useState(false)
@@ -331,7 +140,7 @@ function RoomTourYouTubeVideo() {
     <div
       ref={wrapRef}
       className="relative mx-auto mb-14 max-w-5xl md:mb-20"
-      aria-label="วิดีโอทัวร์พื้นที่ภายใน"
+      aria-label={t("ariaLabel")}
     >
       <div className="absolute -inset-px rounded-[1.35rem] bg-gradient-to-br from-primary/55 via-primary/15 to-muted-foreground/20 blur-[1px]" />
       <div className="relative overflow-hidden rounded-3xl border border-border/80 bg-card shadow-[0_24px_70px_-28px_rgba(0,0,0,0.35)] ring-1 ring-black/[0.04] dark:ring-white/[0.06]">
@@ -342,13 +151,13 @@ function RoomTourYouTubeVideo() {
             </span>
             <div className="min-w-0 text-left">
               <p className="truncate text-sm font-semibold text-foreground sm:text-base">
-                BK Luxury Pool Villa · Home tour
+                {t("title")}
               </p>
             </div>
           </div>
           {!iframeLoaded && active && (
             <span className="hidden shrink-0 rounded-full bg-primary/10 px-2.5 py-1 text-[10px] font-medium text-primary sm:inline-block">
-              กำลังโหลด…
+              {t("loading")}
             </span>
           )}
         </div>
@@ -360,7 +169,7 @@ function RoomTourYouTubeVideo() {
                 <Play className="ml-1 size-8 fill-current opacity-95 sm:size-9" aria-hidden />
               </div>
               <p className="max-w-sm text-sm text-zinc-400">
-                เลื่อนมาที่บล็อกนี้ วิดีโอเล่นอัตโนมัติ — แตะปุ่ม “เปิดเสียง” ใต้คลิปหรือไอคอนลำโพงในตัวเล่น
+                {t("placeholder")}
               </p>
             </div>
           )}
@@ -368,7 +177,7 @@ function RoomTourYouTubeVideo() {
           {active && iframeSrc && (
             <iframe
               key={soundUnlocked ? "with-sound" : "muted-autoplay"}
-              title="The Pool Villa Space — tour (YouTube)"
+              title={t("iframeTitle")}
               src={iframeSrc}
               className={cn(
                 "absolute inset-0 size-full border-0 transition-opacity duration-500",
@@ -392,7 +201,7 @@ function RoomTourYouTubeVideo() {
                 className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-zinc-950/85 px-4 py-2.5 text-sm font-semibold text-white shadow-lg backdrop-blur-md transition-colors hover:bg-zinc-900/95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               >
                 <Volume2 className="size-4 shrink-0" aria-hidden />
-                เปิดเสียง
+                {t("unmute")}
               </button>
             </div>
           )}
@@ -416,16 +225,15 @@ function RoomGalleryLightbox({
   onOpenChange,
   images,
   roomName,
-  nameTh,
   startIndex,
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
   images: string[]
   roomName: string
-  nameTh: string
   startIndex: number
 }) {
+  const t = useTranslations("rooms.lightbox")
   const [emblaRef, emblaApi] = useEmblaCarousel({ loop: true, align: "center" })
   const [selected, setSelected] = useState(0)
 
@@ -459,17 +267,15 @@ function RoomGalleryLightbox({
         )}
       >
         <DialogHeader className="shrink-0 space-y-0 pt-6 pr-16 pb-4 pl-6 text-left">
-          <DialogTitle className="text-lg font-semibold text-zinc-50">
-            {roomName}
-          </DialogTitle>
-          <DialogDescription className="text-sm text-zinc-400">{nameTh}</DialogDescription>
+          <DialogTitle className="text-lg font-semibold text-zinc-50">{roomName}</DialogTitle>
+          <DialogDescription className="text-sm text-zinc-400 sr-only">{roomName}</DialogDescription>
         </DialogHeader>
 
         <div className="relative min-h-[min(62vh,640px)] flex-1 px-4">
           <div
             ref={emblaRef}
             className="h-full overflow-hidden rounded-lg bg-zinc-900/90"
-            aria-label="สไลด์ดูภาพขยาย"
+            aria-label={t("ariaLabel")}
           >
             <div className="flex h-full touch-pan-y">
               {images.map((src, i) => (
@@ -479,7 +285,7 @@ function RoomGalleryLightbox({
                 >
                   <img
                     src={src}
-                    alt={`${roomName} — รูป ${i + 1}`}
+                    alt={t("photoAlt", { room: roomName, photo: i + 1 })}
                     className="max-h-[min(62vh,640px)] w-full object-contain"
                     draggable={false}
                   />
@@ -495,7 +301,7 @@ function RoomGalleryLightbox({
               emblaApi?.scrollPrev()
             }}
             className="absolute left-2 top-1/2 z-10 -translate-y-1/2 rounded-full border border-white/10 bg-black/55 p-2.5 text-white shadow-lg backdrop-blur-sm transition-colors hover:bg-black/75 focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none"
-            aria-label="ภาพก่อนหน้า"
+            aria-label={t("prev")}
           >
             <ChevronLeft className="size-7" />
           </button>
@@ -506,7 +312,7 @@ function RoomGalleryLightbox({
               emblaApi?.scrollNext()
             }}
             className="absolute right-2 top-1/2 z-10 -translate-y-1/2 rounded-full border border-white/10 bg-black/55 p-2.5 text-white shadow-lg backdrop-blur-sm transition-colors hover:bg-black/75 focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none"
-            aria-label="ภาพถัดไป"
+            aria-label={t("next")}
           >
             <ChevronRight className="size-7" />
           </button>
@@ -530,7 +336,7 @@ function RoomGalleryLightbox({
                   ? "ring-primary ring-offset-2 ring-offset-zinc-950"
                   : "ring-transparent opacity-70 hover:opacity-100"
               )}
-              aria-label={`ไปที่รูป ${i + 1}`}
+              aria-label={t("goToPhoto", { photo: i + 1 })}
               aria-current={selected === i ? "true" : undefined}
             >
               <img
@@ -550,16 +356,16 @@ function RoomGalleryLightbox({
 function RoomImageCarousel({
   images,
   roomName,
-  nameTh,
   floor,
   isMaster,
 }: {
   images: string[]
   roomName: string
-  nameTh: string
   floor: string
   isMaster: boolean
 }) {
+  const t = useTranslations("rooms")
+  const tl = useTranslations("rooms.lightbox")
   const [emblaRef, emblaApi] = useEmblaCarousel({ loop: true, align: "start" })
   const [selected, setSelected] = useState(0)
   const [lightboxOpen, setLightboxOpen] = useState(false)
@@ -599,7 +405,7 @@ function RoomImageCarousel({
           }}
           tabIndex={0}
           role="button"
-          aria-label={`ขยายดูรูป${roomName}`}
+          aria-label={tl("expandRoom", { room: roomName })}
         >
           <div className="flex h-full touch-pan-y">
             {images.map((src, i) => (
@@ -625,7 +431,7 @@ function RoomImageCarousel({
                 {roomName}
               </h3>
               <p className="mt-0.5 text-sm font-medium text-white/92 md:text-[0.9375rem] drop-shadow-sm">
-                {nameTh}
+                {floor}
               </p>
             </div>
           </div>
@@ -638,7 +444,7 @@ function RoomImageCarousel({
         {isMaster && (
           <div className="pointer-events-none absolute right-4 top-4 z-10 flex items-center gap-1.5 rounded-full bg-primary px-3 py-1.5">
             <Crown className="w-3.5 h-3.5 text-primary-foreground" />
-            <span className="text-xs font-semibold text-primary-foreground">Master</span>
+            <span className="text-xs font-semibold text-primary-foreground">{t("masterBadge")}</span>
           </div>
         )}
       </div>
@@ -658,7 +464,7 @@ function RoomImageCarousel({
                 ? "ring-primary opacity-100"
                 : "ring-transparent opacity-80 hover:opacity-100"
             )}
-            aria-label={`ไปที่รูป ${i + 1}`}
+            aria-label={tl("goToPhoto", { photo: i + 1 })}
             aria-current={selected === i ? "true" : undefined}
           >
             <img
@@ -676,7 +482,6 @@ function RoomImageCarousel({
         onOpenChange={setLightboxOpen}
         images={images}
         roomName={roomName}
-        nameTh={nameTh}
         startIndex={lightboxStart}
       />
     </div>
@@ -684,104 +489,91 @@ function RoomImageCarousel({
 }
 
 export function RoomsSection() {
+  const t = useTranslations("rooms")
+
   return (
     <section id="rooms" className="py-20 md:py-32 bg-background">
       <div className="container mx-auto px-4">
-        {/* Section Header */}
         <div className="text-center mb-16">
           <span className="inline-block px-4 py-1.5 bg-primary/10 text-primary rounded-full text-sm font-medium mb-4">
-            ห้องพักและพื้นที่ภายใน · Accommodation
+            {t("badge")}
           </span>
-          <h2 className="text-3xl md:text-5xl font-bold text-foreground mb-4">
-            ข้อมูลห้องและพื้นที่ภายใน
-          </h2>
-          <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-            ข้อมูลห้องนอน ห้องครัว และห้องนั่งเล่น · คลิกที่รูปเพื่อเปิดดูแบบขยายและสไลด์ หรือเลื่อนดูจากแถบรูปย่อ
-          </p>
+          <h2 className="text-3xl md:text-5xl font-bold text-foreground mb-4">{t("title")}</h2>
+          <p className="text-lg text-muted-foreground max-w-2xl mx-auto">{t("description")}</p>
         </div>
 
         <RoomTourYouTubeVideo />
 
-        {/* Rooms Grid */}
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
-          {rooms.map((room) => (
-            <div
-              key={room.name}
-              className={`group bg-card rounded-3xl overflow-hidden shadow-lg hover:shadow-2xl transition-all duration-500 border border-border hover:border-primary/30 ${
-                room.isMaster ? "md:col-span-2 lg:col-span-1" : ""
-              }`}
-            >
-              <RoomImageCarousel
-                images={room.images}
-                roomName={room.name}
-                nameTh={room.nameTh}
-                floor={room.floor}
-                isMaster={room.isMaster ?? false}
-              />
+          {ROOM_MEDIA.map((media) => {
+            const features = t.raw(`items.${media.key}.features`) as string[]
+            const iconKeys = ROOM_FEATURE_ICON_KEYS[media.key] ?? []
+            const name = t(`items.${media.key}.name`)
+            const floor = t(`items.${media.key}.floor`)
+            const beds = media.variant ? undefined : t(`items.${media.key}.beds`)
+            const summary = media.variant ? t(`items.${media.key}.summary`) : undefined
 
-              {/* Content */}
-              <div className="p-6">
-                {(room.variant === "kitchen" ||
-                  room.variant === "living" ||
-                  room.variant === "rooftop" ||
-                  room.variant === "mineral-pool") &&
-                room.summaryEn &&
-                room.summaryTh ? (
-                  <div className="flex items-start gap-3 mb-4">
-                    <div className="w-10 h-10 bg-primary/10 rounded-xl flex items-center justify-center flex-shrink-0 gap-0.5">
-                      {room.variant === "kitchen" ? (
-                        <CookingPot className="w-5 h-5 text-primary" />
-                      ) : room.variant === "living" ? (
-                        <Sofa className="w-5 h-5 text-primary" />
-                      ) : room.variant === "mineral-pool" ? (
-                        <Waves className="w-5 h-5 text-primary" aria-hidden />
-                      ) : (
-                        <>
-                          <Landmark className="w-4 h-4 text-primary" aria-hidden />
-                          <Waves className="w-4 h-4 text-primary" aria-hidden />
-                        </>
-                      )}
+            return (
+              <div
+                key={media.key}
+                className={`group bg-card rounded-3xl overflow-hidden shadow-lg hover:shadow-2xl transition-all duration-500 border border-border hover:border-primary/30 ${
+                  media.isMaster ? "md:col-span-2 lg:col-span-1" : ""
+                }`}
+              >
+                <RoomImageCarousel
+                  images={media.images}
+                  roomName={name}
+                  floor={floor}
+                  isMaster={media.isMaster ?? false}
+                />
+
+                <div className="p-6">
+                  {media.variant && summary ? (
+                    <div className="flex items-start gap-3 mb-4">
+                      <div className="w-10 h-10 bg-primary/10 rounded-xl flex items-center justify-center flex-shrink-0 gap-0.5">
+                        {media.variant === "kitchen" ? (
+                          <CookingPot className="w-5 h-5 text-primary" />
+                        ) : media.variant === "living" ? (
+                          <Sofa className="w-5 h-5 text-primary" />
+                        ) : media.variant === "mineral-pool" ? (
+                          <Waves className="w-5 h-5 text-primary" aria-hidden />
+                        ) : (
+                          <>
+                            <Landmark className="w-4 h-4 text-primary" aria-hidden />
+                            <Waves className="w-4 h-4 text-primary" aria-hidden />
+                          </>
+                        )}
+                      </div>
+                      <div>
+                        <p className="font-medium text-foreground">{summary}</p>
+                      </div>
                     </div>
-                    <div>
-                      <p className="font-medium text-foreground">{room.summaryEn}</p>
-                      <p className="text-sm text-muted-foreground leading-relaxed">
-                        {room.summaryTh}
-                      </p>
+                  ) : beds ? (
+                    <div className="flex items-start gap-3 mb-4">
+                      <div className="w-10 h-10 bg-primary/10 rounded-xl flex items-center justify-center flex-shrink-0">
+                        <Bed className="w-5 h-5 text-primary" />
+                      </div>
+                      <div>
+                        <p className="font-medium text-foreground">{beds}</p>
+                      </div>
                     </div>
+                  ) : null}
+
+                  <div className="flex flex-wrap gap-2">
+                    {features.map((feature, idx) => (
+                      <span
+                        key={idx}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-secondary rounded-full text-xs font-medium text-secondary-foreground"
+                      >
+                        {getRoomFeatureIcon(iconKeys[idx] ?? "")}
+                        {feature}
+                      </span>
+                    ))}
                   </div>
-                ) : (
-                  <>
-                    {(room.variant ?? "bedroom") === "bedroom" &&
-                      room.beds &&
-                      room.bedsTh && (
-                        <div className="flex items-start gap-3 mb-4">
-                          <div className="w-10 h-10 bg-primary/10 rounded-xl flex items-center justify-center flex-shrink-0">
-                            <Bed className="w-5 h-5 text-primary" />
-                          </div>
-                          <div>
-                            <p className="font-medium text-foreground">{room.beds}</p>
-                            <p className="text-sm text-muted-foreground">{room.bedsTh}</p>
-                          </div>
-                        </div>
-                      )}
-                  </>
-                )}
-
-                {/* Features */}
-                <div className="flex flex-wrap gap-2">
-                  {room.features.map((feature, idx) => (
-                    <span
-                      key={idx}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-secondary rounded-full text-xs font-medium text-secondary-foreground"
-                    >
-                      {getRoomFeatureIcon(feature, room.variant)}
-                      {feature}
-                    </span>
-                  ))}
                 </div>
               </div>
-            </div>
-          ))}
+            )
+          })}
         </div>
       </div>
     </section>
