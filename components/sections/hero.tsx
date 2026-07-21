@@ -19,7 +19,7 @@ export function HeroSection() {
       className="relative min-h-screen flex items-center justify-center overflow-hidden"
     >
       <div className="absolute inset-0 bg-gradient-to-br from-foreground via-foreground/95 to-foreground/90">
-        <div className="absolute inset-0 bg-[url('https://img2.pic.in.th/LINE_ALBUM_final-pic_260502_11.jpg')] bg-cover bg-center opacity-30" />
+        <div className="absolute inset-0 bg-[url('/images/final-260502-11.jpg')] bg-cover bg-center opacity-30" />
         <div className="absolute inset-0 bg-gradient-to-t from-foreground via-transparent to-transparent" />
       </div>
 
