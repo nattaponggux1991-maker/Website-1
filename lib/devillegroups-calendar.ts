@@ -2,6 +2,21 @@ import { addDays, addMonths, format, parseISO, subMonths } from "date-fns"
 
 const CALENDAR_BASE = "https://www.devillegroups.com/calendar"
 
+/**
+ * De Ville Groups ตอบ 403 `forbidden` ถ้าคำขอไม่มี Referer จากโดเมนตัวเอง
+ * ต้องส่งหัวนี้ทั้งตอนดึงรายการบ้านและตอนดึงวันจอง
+ */
+const UPSTREAM_REFERER = `${CALENDAR_BASE}/`
+
+function upstreamHeaders(extra?: Record<string, string>): HeadersInit {
+  return {
+    Accept: "application/json",
+    Referer: UPSTREAM_REFERER,
+    "User-Agent": "BKLuxurySite/1.0 (booking calendar)",
+    ...extra,
+  }
+}
+
 export type DevilegroupsBookingRow = {
   chkin: string
   chkout: string
@@ -42,10 +57,7 @@ export function calendarMonthsAround(month: string): string[] {
 
 async function fetchJson<T>(url: string): Promise<T> {
   const res = await fetch(url, {
-    headers: {
-      Accept: "application/json",
-      "User-Agent": "BKLuxurySite/1.0 (booking calendar)",
-    },
+    headers: upstreamHeaders(),
     cache: "no-store",
   })
   if (!res.ok) throw new Error("upstream_unavailable")
@@ -57,11 +69,9 @@ export async function fetchDevilegroupsProperty(
 ): Promise<DevilegroupsProperty | null> {
   const res = await fetch(`${CALENDAR_BASE}/getCalendars.php`, {
     method: "POST",
-    headers: {
-      Accept: "application/json",
+    headers: upstreamHeaders({
       "Content-Type": "application/x-www-form-urlencoded",
-      "User-Agent": "BKLuxurySite/1.0 (booking calendar)",
-    },
+    }),
     body: new URLSearchParams({ oid: propertyId }),
     cache: "no-store",
   })
