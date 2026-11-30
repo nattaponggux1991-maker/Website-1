@@ -27,7 +27,7 @@ export async function GET(req: NextRequest) {
       {
         configured: true,
         propertyId,
-        revision: "cal-4",
+        revision: "cal-5",
         updatedAt: new Date().toISOString(),
         bookedDays: [] as string[],
         error: "invalid_month",
@@ -46,7 +46,7 @@ export async function GET(req: NextRequest) {
       configured: true,
       propertyId,
       propertyName: property?.name ?? null,
-      revision: "cal-4",
+      revision: "cal-5",
       month,
       updatedAt: new Date().toISOString(),
       bookedDays,
@@ -61,7 +61,7 @@ export async function GET(req: NextRequest) {
       {
         configured: true,
         propertyId,
-        revision: "cal-4",
+        revision: "cal-5",
         month,
         updatedAt: new Date().toISOString(),
         bookedDays: [] as string[],
