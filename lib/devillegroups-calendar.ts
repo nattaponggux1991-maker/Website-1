@@ -14,7 +14,7 @@ const UPSTREAM_REFERER = `${CALENDAR_BASE}/`
 const BROWSER_UA =
   "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
 
-const ipv4Agent = new https.Agent({ family: 4, keepAlive: true, maxSockets: 4 })
+const httpsAgent = new https.Agent({ keepAlive: true, maxSockets: 4 })
 
 type UpstreamResult = {
   status: number
@@ -35,8 +35,8 @@ function requestUpstream(
       url,
       {
         method: options.method ?? "GET",
-        agent: ipv4Agent,
-        timeout: 8_000,
+        agent: httpsAgent,
+        timeout: 15_000,
         headers: {
           Accept: "application/json, text/javascript, */*; q=0.01",
           "Accept-Language": "th-TH,th;q=0.9,en;q=0.8",
@@ -225,14 +225,27 @@ async function fetchBookedDaysFromPublicPage(
   propertyId: string,
   month: string
 ): Promise<string[] | null> {
-  const result = await requestUpstream(`${PUBLIC_VILLA_ORIGIN}/villas/${encodeURIComponent(propertyId)}`, {
-    headers: {
-      Accept: "text/html,application/xhtml+xml",
-      Referer: `${PUBLIC_VILLA_ORIGIN}/`,
-    },
-  })
-  if (result.status !== 200) return null
-  return bookedDaysFromVillaHtml(result.body, month)
+  const url = `${PUBLIC_VILLA_ORIGIN}/villas/${encodeURIComponent(propertyId)}`
+  const headers = {
+    Accept: "text/html,application/xhtml+xml",
+    Referer: `${PUBLIC_VILLA_ORIGIN}/`,
+  }
+  try {
+    const result = await requestUpstream(url, { headers })
+    if (result.status === 200) {
+      const parsed = bookedDaysFromVillaHtml(result.body, month)
+      if (parsed !== null) return parsed
+    }
+  } catch {
+    // ลอง fetch ปกติต่อ
+  }
+  try {
+    const response = await fetch(url, { headers, cache: "no-store", redirect: "follow" })
+    if (!response.ok) return null
+    return bookedDaysFromVillaHtml(await response.text(), month)
+  } catch {
+    return null
+  }
 }
 
 /** วันที่ checkout ไม่นับเป็นจอง — ตรงกับปฏิทิน De Ville Groups */
