@@ -293,7 +293,36 @@ export async function fetchBookedDaysForMonth(
   propertyId: string,
   month: string
 ): Promise<string[]> {
-  const fallback = await fetchBookedDaysFromPublicPage(propertyId, month).catch(() => null)
-  if (fallback !== null) return fallback
-  return fetchBookedDaysFromDeville(propertyId, month)
+  let publicNote = "public:skip"
+  try {
+    const page = await fetchPublicVillaPage(propertyId)
+    publicNote = `public:${page.status}:${page.body.length}`
+    if (page.status === 200) {
+      const parsed = bookedDaysFromVillaHtml(page.body, month)
+      if (parsed !== null) return parsed
+      publicNote += ":nomatch"
+    }
+  } catch {
+    publicNote = "public:err"
+  }
+  try {
+    return await fetchBookedDaysFromDeville(propertyId, month)
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "upstream_unavailable"
+    throw new Error(`${publicNote} ${message}`)
+  }
+}
+
+async function fetchPublicVillaPage(propertyId: string): Promise<UpstreamResult> {
+  const url = `${PUBLIC_VILLA_ORIGIN}/villas/${encodeURIComponent(propertyId)}`
+  const headers = {
+    Accept: "text/html,application/xhtml+xml",
+    Referer: `${PUBLIC_VILLA_ORIGIN}/`,
+  }
+  try {
+    return await requestUpstream(url, { headers })
+  } catch {
+    const response = await fetch(url, { headers, cache: "no-store", redirect: "follow" })
+    return { status: response.status, body: await response.text(), cookies: [] }
+  }
 }

@@ -8,6 +8,7 @@ import {
 
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
+export const preferredRegion = ["iad1"]
 
 /** BK1 Luxury บน De Ville Groups — ใช้เมื่อไม่ได้ตั้ง DEVILLEGROUPS_PROPERTY_ID บนโฮสต์ */
 const DEFAULT_PROPERTY_ID = "2835"
@@ -26,7 +27,7 @@ export async function GET(req: NextRequest) {
       {
         configured: true,
         propertyId,
-        revision: "cal-3",
+        revision: "cal-4",
         updatedAt: new Date().toISOString(),
         bookedDays: [] as string[],
         error: "invalid_month",
@@ -45,7 +46,7 @@ export async function GET(req: NextRequest) {
       configured: true,
       propertyId,
       propertyName: property?.name ?? null,
-      revision: "cal-3",
+      revision: "cal-4",
       month,
       updatedAt: new Date().toISOString(),
       bookedDays,
@@ -60,7 +61,7 @@ export async function GET(req: NextRequest) {
       {
         configured: true,
         propertyId,
-        revision: "cal-3",
+        revision: "cal-4",
         month,
         updatedAt: new Date().toISOString(),
         bookedDays: [] as string[],
