@@ -29,6 +29,7 @@ function requestUpstream(
     method?: "GET" | "POST"
     headers?: Record<string, string>
     body?: string
+    timeoutMs?: number
   } = {}
 ): Promise<UpstreamResult> {
   return new Promise((resolve, reject) => {
@@ -37,7 +38,7 @@ function requestUpstream(
       {
         method: options.method ?? "GET",
         agent: httpsAgent,
-        timeout: 15_000,
+        timeout: options.timeoutMs ?? 5_000,
         headers: {
           Accept: "application/json, text/javascript, */*; q=0.01",
           "Accept-Language": "th-TH,th;q=0.9,en;q=0.8",
@@ -276,7 +277,7 @@ function expandOccupiedDays(rows: DevilegroupsBookingRow[]): string[] {
 
 async function fetchBookedDaysFromDeville(propertyId: string, month: string): Promise<string[]> {
   const [previous, current, next] = calendarMonthsAround(month)
-  const currentPayload = await fetchDevilegroupsMonth(propertyId, current)
+  const currentPayload = await fetchDevilegroupsMonth(propertyId, current, 1)
   const booked = new Set(expandOccupiedDays(currentPayload.dt))
   for (const target of [previous, next]) {
     try {
@@ -289,27 +290,41 @@ async function fetchBookedDaysFromDeville(propertyId: string, month: string): Pr
   return [...booked].sort()
 }
 
+const SNAPSHOT_URL =
+  "https://raw.githubusercontent.com/nattaponggux1991-maker/Website-1/calendar-data/booking.json"
+
+type CalendarSnapshot = {
+  updatedAt?: string
+  months?: Record<string, DevilegroupsCalendarPayload>
+}
+
+async function bookedDaysFromSnapshot(month: string): Promise<string[] | null> {
+  const response = await fetch(`${SNAPSHOT_URL}?t=${Date.now()}`, { cache: "no-store" })
+  if (!response.ok) return null
+  const data = (await response.json()) as CalendarSnapshot
+  const [previous, current, next] = calendarMonthsAround(month)
+  const booked = new Set<string>()
+  let sawCurrent = false
+  for (const key of [previous, current, next]) {
+    const payload = data.months?.[key]
+    if (!payload || payload.status !== "success" || !Array.isArray(payload.dt)) continue
+    if (key === current) sawCurrent = true
+    for (const day of expandOccupiedDays(payload.dt)) booked.add(day)
+  }
+  return sawCurrent ? [...booked].sort() : null
+}
+
 export async function fetchBookedDaysForMonth(
   propertyId: string,
   month: string
-): Promise<string[]> {
-  let publicNote = "public:skip"
+): Promise<{ bookedDays: string[]; source: "live" | "snapshot" }> {
   try {
-    const page = await fetchPublicVillaPage(propertyId)
-    publicNote = `public:${page.status}:${page.body.length}`
-    if (page.status === 200) {
-      const parsed = bookedDaysFromVillaHtml(page.body, month)
-      if (parsed !== null) return parsed
-      publicNote += ":nomatch"
-    }
+    const bookedDays = await fetchBookedDaysFromDeville(propertyId, month)
+    return { bookedDays, source: "live" }
   } catch {
-    publicNote = "public:err"
-  }
-  try {
-    return await fetchBookedDaysFromDeville(propertyId, month)
-  } catch (error) {
-    const message = error instanceof Error ? error.message : "upstream_unavailable"
-    throw new Error(`${publicNote} ${message}`)
+    const bookedDays = await bookedDaysFromSnapshot(month)
+    if (bookedDays) return { bookedDays, source: "snapshot" }
+    throw new Error("upstream_unavailable")
   }
 }
 

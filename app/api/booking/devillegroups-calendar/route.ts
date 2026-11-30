@@ -8,8 +8,6 @@ import {
 
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
-export const preferredRegion = ["iad1"]
-
 /** BK1 Luxury บน De Ville Groups — ใช้เมื่อไม่ได้ตั้ง DEVILLEGROUPS_PROPERTY_ID บนโฮสต์ */
 const DEFAULT_PROPERTY_ID = "2835"
 
@@ -27,7 +25,7 @@ export async function GET(req: NextRequest) {
       {
         configured: true,
         propertyId,
-        revision: "cal-5",
+        revision: "cal-6",
         updatedAt: new Date().toISOString(),
         bookedDays: [] as string[],
         error: "invalid_month",
@@ -37,16 +35,18 @@ export async function GET(req: NextRequest) {
   }
 
   try {
-    const [property, bookedDays] = await Promise.all([
+    const [property, calendar] = await Promise.all([
       fetchDevilegroupsProperty(propertyId),
       fetchBookedDaysForMonth(propertyId, month),
     ])
+    const { bookedDays, source } = calendar
 
     return NextResponse.json({
       configured: true,
       propertyId,
       propertyName: property?.name ?? null,
-      revision: "cal-5",
+      revision: "cal-6",
+      source,
       month,
       updatedAt: new Date().toISOString(),
       bookedDays,
@@ -61,7 +61,7 @@ export async function GET(req: NextRequest) {
       {
         configured: true,
         propertyId,
-        revision: "cal-5",
+        revision: "cal-6",
         month,
         updatedAt: new Date().toISOString(),
         bookedDays: [] as string[],
