@@ -1,0 +1,81 @@
+name: Refresh booking calendar
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: calendar-data
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Fetch De Ville bookings
+        run: |
+          python3 - << 'PY'
+          import json
+          import urllib.request
+          from datetime import date
+          from pathlib import Path
+
+          def month_add(year, month, offset):
+              index = year * 12 + (month - 1) + offset
+              return index // 12, index % 12 + 1
+
+          today = date.today()
+          months = []
+          for offset in range(-1, 4):
+              year, month = month_add(today.year, today.month, offset)
+              months.append(f"{year:04d}-{month:02d}")
+
+          path = Path("booking.json")
+          snapshot = {"updatedAt": "", "propertyId": "2835", "months": {}}
+          if path.exists():
+              snapshot = json.loads(path.read_text())
+              snapshot.setdefault("months", {})
+
+          headers = {
+              "Accept": "application/json, text/javascript, */*; q=0.01",
+              "Referer": "https://www.devillegroups.com/calendar/",
+              "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+              "X-Requested-With": "XMLHttpRequest",
+          }
+          for month in months:
+              url = f"https://www.devillegroups.com/calendar/getBookings.php?hid=2835&day={month}"
+              request = urllib.request.Request(url, headers=headers)
+              try:
+                  with urllib.request.urlopen(request, timeout=20) as response:
+                      if response.status != 200:
+                          print(month, response.status)
+                          continue
+                      payload = json.loads(response.read().decode())
+              except Exception as error:
+                  print(month, type(error).__name__)
+                  continue
+              if payload.get("status") == "success" and isinstance(payload.get("dt"), list):
+                  snapshot["months"][month] = payload
+                  print(month, "ok", len(payload["dt"]))
+
+          snapshot["updatedAt"] = date.today().isoformat()
+          snapshot["propertyId"] = "2835"
+          path.write_text(json.dumps(snapshot, ensure_ascii=False, separators=(",", ":")))
+          PY
+
+      - name: Publish snapshot
+        run: |
+          git config user.name "calendar-bot"
+          git config user.email "calendar-bot@users.noreply.github.com"
+          git add booking.json
+          if git diff --cached --quiet; then
+            echo "No calendar changes"
+            exit 0
+          fi
+          git commit -m "Update booking calendar"
+          git push
