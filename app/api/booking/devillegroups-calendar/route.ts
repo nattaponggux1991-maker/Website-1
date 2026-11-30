@@ -49,7 +49,11 @@ export async function GET(req: NextRequest) {
       bookedDays,
       sourceUrl: `https://www.devillegroups.com/calendar/?s=${propertyId}`,
     })
-  } catch {
+  } catch (error) {
+    console.error(
+      "devillegroups calendar failed",
+      error instanceof Error ? error.message : "unknown"
+    )
     return NextResponse.json(
       {
         configured: true,
