@@ -1,4 +1,5 @@
 import https from "node:https"
+import zlib from "node:zlib"
 import { addDays, addMonths, format, parseISO, subMonths } from "date-fns"
 
 const CALENDAR_ORIGIN = "https://www.devillegroups.com"
@@ -52,9 +53,18 @@ function requestUpstream(
         res.on("end", () => {
           const raw = res.headers["set-cookie"] ?? []
           const cookies = (Array.isArray(raw) ? raw : [raw]).map((cookie) => cookie.split(";")[0])
+          let payload = Buffer.concat(chunks)
+          const encoding = String(res.headers["content-encoding"] ?? "")
+          if (encoding.includes("gzip") || (payload.length > 2 && payload[0] === 0x1f && payload[1] === 0x8b)) {
+            try {
+              payload = zlib.gunzipSync(payload)
+            } catch {
+              // ใช้ก้อนเดิมถ้าคลายบีบอัดไม่ได้
+            }
+          }
           resolve({
             status: res.statusCode ?? 0,
-            body: Buffer.concat(chunks).toString("utf8"),
+            body: payload.toString("utf8"),
             cookies,
           })
         })
@@ -283,11 +293,7 @@ export async function fetchBookedDaysForMonth(
   propertyId: string,
   month: string
 ): Promise<string[]> {
-  try {
-    return await fetchBookedDaysFromDeville(propertyId, month)
-  } catch (error) {
-    const fallback = await fetchBookedDaysFromPublicPage(propertyId, month).catch(() => null)
-    if (fallback !== null) return fallback
-    throw error
-  }
+  const fallback = await fetchBookedDaysFromPublicPage(propertyId, month).catch(() => null)
+  if (fallback !== null) return fallback
+  return fetchBookedDaysFromDeville(propertyId, month)
 }

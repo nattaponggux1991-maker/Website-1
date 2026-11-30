@@ -26,7 +26,7 @@ export async function GET(req: NextRequest) {
       {
         configured: true,
         propertyId,
-        revision: "cal-2",
+        revision: "cal-3",
         updatedAt: new Date().toISOString(),
         bookedDays: [] as string[],
         error: "invalid_month",
@@ -45,7 +45,7 @@ export async function GET(req: NextRequest) {
       configured: true,
       propertyId,
       propertyName: property?.name ?? null,
-      revision: "cal-2",
+      revision: "cal-3",
       month,
       updatedAt: new Date().toISOString(),
       bookedDays,
@@ -60,10 +60,11 @@ export async function GET(req: NextRequest) {
       {
         configured: true,
         propertyId,
-        revision: "cal-2",
+        revision: "cal-3",
         month,
         updatedAt: new Date().toISOString(),
         bookedDays: [] as string[],
+        detail: error instanceof Error ? error.message : "unknown",
         error: "upstream_unavailable",
       },
       { status: 502 }
